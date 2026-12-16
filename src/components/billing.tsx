@@ -98,7 +98,7 @@ export function BillingScreen() {
               type="button"
               aria-label="Change payment card"
               onClick={() => toast.show({ title: "Card changes are off in this showcase", detail: "In the app this opens the secure payment page." })}
-              className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill hover:bg-fill-2"
+              className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill transition-colors hover:bg-ink hover:text-white"
             >
               <Pencil aria-hidden className="size-4" strokeWidth={1.75} />
             </button>

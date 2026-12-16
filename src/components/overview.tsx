@@ -172,7 +172,7 @@ export function SitesCard() {
                     href={`/projects/${p.slug}/`}
                     aria-label={`Open ${p.name}`}
                     tabIndex={-1}
-                    className="grid size-9 place-items-center rounded-full bg-fill group-hover:bg-fill-2"
+                    className="grid size-9 place-items-center rounded-full bg-fill transition-colors group-hover:bg-ink group-hover:text-white"
                   >
                     <ChevronRight aria-hidden className="size-4" />
                   </Link>

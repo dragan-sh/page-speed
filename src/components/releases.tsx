@@ -188,7 +188,7 @@ export function ReleasesScreen({
               className={cx(field, "resize-y")}
             />
             <label className="mt-4 flex cursor-pointer items-center gap-3 text-[15px]">
-              <input type="checkbox" name="check" defaultChecked className="size-5 accent-blue" />
+              <input type="checkbox" name="check" defaultChecked className="size-5" />
               Check all {pageCount} pages now (uses {pageCount} scans)
             </label>
             <div className="mt-5 grid grid-cols-2 gap-3">

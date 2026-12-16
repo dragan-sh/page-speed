@@ -65,7 +65,7 @@ const START: Note[] = [
 type Tab = "alert" | "message" | "all";
 
 const roundClass =
-  "relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink transition-colors hover:bg-fill lg:size-12";
+  "relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink transition-colors hover:bg-ink hover:text-white lg:size-12";
 
 /** The envelope and bell in the top bar, and the notifications panel they open (N25). */
 export function NotificationsMenu() {

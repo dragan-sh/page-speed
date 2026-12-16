@@ -220,7 +220,7 @@ export function HelpScreen() {
                 className="mt-2 w-full rounded-2xl bg-white px-4 py-3 text-[16px] text-ink outline-none placeholder:text-muted focus:ring-2 focus:ring-white/60 lg:text-[15px]"
               />
               <div className="mt-3 flex gap-2.5">
-                <Button variant="soft" className="flex-1 bg-white/15 text-white hover:bg-white/25" onClick={() => setWriting(false)}>
+                <Button variant="soft" className="flex-1 bg-white/15 text-white hover:bg-ink" onClick={() => setWriting(false)}>
                   Cancel
                 </Button>
                 <Button type="submit" variant="white" className="flex-1">

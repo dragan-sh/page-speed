@@ -243,3 +243,32 @@ body {
     animation-delay: 0s !important;
   }
 }
+
+/* Checkboxes as in the locked design: 20px, 4px corners, grey outline, blue fill with a white tick. */
+@layer base {
+  input[type="checkbox"]:not([role="switch"]) {
+    appearance: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    border: 1.5px solid #c9ceda;
+    border-radius: 4px;
+    background: #fff center / 16px 16px no-repeat;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+  input[type="checkbox"]:not([role="switch"]):hover {
+    border-color: var(--color-ink);
+  }
+  input[type="checkbox"]:not([role="switch"]):checked {
+    border-color: var(--color-blue);
+    background-color: var(--color-blue);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  }
+  input[type="checkbox"]:not([role="switch"]):focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}

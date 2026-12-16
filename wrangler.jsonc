@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers config. The site is a static export (next.config.ts sets output: "export"),
+  // so the Worker only serves the files in ./out. No server code, no OpenNext.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "page-speed",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./out",
+    // Pages are exported as folder/index.html, so /settings/ serves out/settings/index.html.
+    "html_handling": "auto-trailing-slash",
+    // Unknown addresses get the app's own 404 page.
+    "not_found_handling": "404-page"
+  }
+}

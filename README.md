@@ -44,7 +44,17 @@ npm run build    # static site in ./out
 
 ## Deploy
 
-The site is a static export (`output: "export"`), so it deploys to Vercel with no settings: import the repo and press Deploy. Any static host works too; upload the `out` folder.
+The site is a static export (`output: "export"`), so any static host works: upload the `out` folder.
+
+**Cloudflare Workers.** `wrangler.jsonc` tells Cloudflare to serve the `out` folder as static assets, with no server code. In the Worker's Settings, under Build:
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Non-production branch deploy command: `npx wrangler versions upload`
+
+Don't use `opennextjs-cloudflare`: this app needs no server, and OpenNext doesn't work with a static export. The `name` in `wrangler.jsonc` must match the Worker's name in Cloudflare (`page-speed`).
+
+**Vercel.** Import the repo and press Deploy, with no settings.
 
 ## Where things live
 

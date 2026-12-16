@@ -11,10 +11,17 @@ const NUMBER = /\d+(?:\.\d+)?/;
 export function CountUp({ value, delay = 250, duration = 900 }: { value: string | number; delay?: number; duration?: number }) {
   const text = String(value);
   const match = text.match(NUMBER);
-  const [shown, setShown] = useState(text);
+  // On the client the count starts at zero, so a screen opened by navigation never flashes the final value.
+  // The server renders the final value; suppressHydrationWarning keeps it until the first frame.
+  const [shown, setShown] = useState(() =>
+    typeof window === "undefined" || !match ? text : text.replace(NUMBER, (n) => (0).toFixed(n.split(".")[1]?.length ?? 0)),
+  );
 
   useEffect(() => {
-    if (!match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = requestAnimationFrame(() => setShown(text));
+      return () => cancelAnimationFrame(frame);
+    }
     const target = Number(match[0]);
     const decimals = match[0].split(".")[1]?.length ?? 0;
     const before = text.slice(0, match.index);
@@ -35,7 +42,7 @@ export function CountUp({ value, delay = 250, duration = 900 }: { value: string 
 
   return (
     <>
-      <span aria-hidden className="tabular-nums">
+      <span aria-hidden className="tabular-nums" suppressHydrationWarning>
         {shown}
       </span>
       <span className="sr-only">{text}</span>

@@ -1,14 +1,36 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/coming-soon";
-import { PageHeading } from "@/components/project";
+import { MobileActions, PageHeading } from "@/components/project";
+import { ProjectsBrowser } from "@/components/projects-list";
+import { ButtonLink } from "@/components/ui";
+import { projects } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Projects" };
 
+const SITES_LIMIT = 5;
+
 export default function ProjectsPage() {
+  const pages = projects.reduce((n, p) => n + p.pages.length, 0);
+  const actions = (cls: string) => (
+    <>
+      <ButtonLink href="/integrations/" variant="white" className={cls}>
+        Import from Search Console
+      </ButtonLink>
+      <ButtonLink href="/add-site/" variant="dark" className={cls}>
+        <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
+        Add site
+      </ButtonLink>
+    </>
+  );
   return (
     <>
-      <PageHeading crumbs={[{ label: "Overview", href: "/" }, { label: "Projects" }]} title="Projects" description="Every site you track." />
-      <ComingSoon title="The projects list" screen="N21" about="All your projects with their status, score and trend." />
+      <PageHeading
+        title="Projects"
+        description={`${projects.length} sites, ${pages} pages checked on mobile every Monday.`}
+        actions={actions("")}
+      />
+      <ProjectsBrowser sitesLeft={SITES_LIMIT - projects.length} sitesLimit={SITES_LIMIT} />
+      <MobileActions>{actions("w-full")}</MobileActions>
     </>
   );
 }

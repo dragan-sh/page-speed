@@ -41,7 +41,7 @@ const FOOT_NAV: NavItem[] = [
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+  if (href === "/") return pathname === "/" || pathname.startsWith("/add-site");
   return pathname.startsWith(href) || `${pathname}/`.startsWith(href);
 }
 

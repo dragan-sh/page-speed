@@ -2,9 +2,8 @@ import { ArrowRightLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RunCheckButton, ShareButton } from "@/components/actions";
-import { Filmstrip } from "@/components/filmstrip";
+import { CheckResultBody } from "@/components/check-result-body";
 import { MobileActions, PageHeading } from "@/components/project";
-import { FixList, InShort, LighthouseScores, MetricGauge, WhatLoadsFirst } from "@/components/result";
 import { ButtonLink } from "@/components/ui";
 import { getPage, getProject, projects } from "@/lib/data";
 
@@ -57,24 +56,7 @@ export default async function CheckResultPage({ params }: PageProps<"/projects/[
         }
       />
 
-      <div className="mt-6 flex flex-col gap-4 lg:gap-5">
-        <InShort text={result.summary} />
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:gap-5">
-          <MetricGauge metric="lcp" value={page.lcp} rating={page.lcpRating} />
-          <MetricGauge metric="inp" value={page.inp} />
-          <MetricGauge metric="cls" value={page.cls} />
-        </div>
-
-        <LighthouseScores scores={result.scores} />
-
-        <div className="grid grid-cols-1 gap-4 lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-          <FixList issues={result.issues} alsoWorthDoing={result.alsoWorthDoing} />
-          <WhatLoadsFirst files={result.files} />
-        </div>
-
-        <Filmstrip frames={result.frames} />
-      </div>
+      <CheckResultBody page={page} />
 
       <MobileActions>
         {compare("w-full")}

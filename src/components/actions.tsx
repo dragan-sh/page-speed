@@ -8,12 +8,13 @@ type Size = { className?: string };
 export function RunCheckButton({
   label = "Run check now",
   pages,
+  variant = "dark",
   className,
-}: Size & { label?: string; pages: number }) {
+}: Size & { label?: string; pages: number; variant?: "dark" | "soft" }) {
   const toast = useToast();
   return (
     <Button
-      variant="dark"
+      variant={variant}
       className={className}
       onClick={() =>
         toast.show({
@@ -30,11 +31,15 @@ export function RunCheckButton({
   );
 }
 
-export function ShareButton({ label = "Share report", className }: Size & { label?: string }) {
+export function ShareButton({
+  label = "Share report",
+  variant = "blue",
+  className,
+}: Size & { label?: string; variant?: "blue" | "dark" }) {
   const toast = useToast();
   return (
     <Button
-      variant="blue"
+      variant={variant}
       className={className}
       onClick={async () => {
         try {

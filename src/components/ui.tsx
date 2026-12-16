@@ -6,7 +6,7 @@ export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(" ");
 }
 
-type Tone = "dark" | "grey" | "blue";
+export type Tone = "dark" | "grey" | "blue";
 
 const TONES: Record<Tone, string> = {
   dark: "bg-ink text-white",

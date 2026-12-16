@@ -4,7 +4,7 @@ import { ClipboardList, TriangleAlert } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { Release } from "@/lib/data";
 import { formatMetric, rate, type Rating } from "@/lib/metrics";
-import { lcpSeries, shortDate, type Point } from "@/lib/series";
+import { lcpSeries, shortDate, type Point, type Trend } from "@/lib/series";
 import { cx } from "./ui";
 
 const RANGES = [7, 30, 90] as const;
@@ -34,17 +34,19 @@ function smoothPath(pts: [number, number][]) {
   return d;
 }
 
-function useWidth<T extends HTMLElement>() {
+function useSize<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [width, setWidth] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    const ro = new ResizeObserver(([entry]) =>
+      setSize({ width: Math.round(entry.contentRect.width), height: Math.round(entry.contentRect.height) }),
+    );
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  return [ref, width] as const;
+  return [ref, size] as const;
 }
 
 function label(r: Rating) {
@@ -60,22 +62,29 @@ export function LcpTrend({
   siteName,
   releases,
   focusRelease,
+  trend,
+  title = "Loading time (LCP) over time",
+  subtitle,
   todayRating,
 }: {
   pageName: string;
   siteName: string;
   releases: Release[];
-  focusRelease: string;
+  focusRelease?: string;
+  trend: Trend;
+  title?: string;
+  /** Desktop subtitle; mobile always names the site and page. */
+  subtitle?: string;
   /** The label the design gives today's value. */
   todayRating?: Rating;
 }) {
   const [range, setRange] = useState<Range>(30);
   const [selected, setSelected] = useState(focusRelease);
   const [active, setActive] = useState<number | null>(null);
-  const [wrapRef, width] = useWidth<HTMLDivElement>();
+  const [wrapRef, { width, height: boxHeight }] = useSize<HTMLDivElement>();
   const tableId = useId();
 
-  const points = useMemo(() => lcpSeries(range, releases), [range, releases]);
+  const points = useMemo(() => lcpSeries(range, trend), [range, trend]);
   const inRange = releases.filter((r) => r.date >= points[0].date);
   const release = inRange.find((r) => r.name === selected) ?? inRange.at(-1);
   const releaseIndex = release ? points.findIndex((p) => p.date >= release.date) : -1;
@@ -86,7 +95,7 @@ export function LcpTrend({
   const competitorToday = today.competitor;
 
   const compact = width > 0 && width < 640;
-  const height = compact ? 220 : 270;
+  const height = compact ? 220 : Math.max(270, boxHeight);
   const padL = compact ? 8 : 42;
   const padR = compact ? 40 : 18;
   const padT = compact ? 30 : 34;
@@ -176,12 +185,12 @@ export function LcpTrend({
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <h2 id={`${tableId}-h`} className="text-base font-semibold sm:text-[17px]">
-            Loading time (LCP) over time
+            {title}
           </h2>
           <p className="mt-1 text-sm text-white/88">
             {compact
               ? `${siteName}, ${pageName.toLowerCase()} page.`
-              : "Dashed lines are releases. Select one to compare before and after."}
+              : (subtitle ?? "Dashed lines are releases. Select one to compare before and after.")}
           </p>
         </div>
         {!compact && rangeControl}
@@ -246,8 +255,7 @@ export function LcpTrend({
         aria-label={`Line chart of loading time for the ${pageName.toLowerCase()} page over the last ${range} days. Today it is ${formatMetric("lcp", today.value)}. Use the left and right arrow keys to read each day.`}
         onKeyDown={onKey}
         onBlur={() => setActive(null)}
-        className="relative mt-4 rounded-xl"
-        style={{ height }}
+        className={cx("relative mt-4 rounded-xl", compact ? "h-[220px]" : "min-h-[270px] flex-1")}
       >
         {width > 0 && (
           <svg width={width} height={height} className="block overflow-visible" aria-hidden>
@@ -398,7 +406,7 @@ export function LcpTrend({
         </ul>
       )}
 
-      <details className="group mt-auto border-t border-white/22 pt-3">
+      <details className="group mt-4 border-t border-white/22 pt-3">
         <summary className="mt-3 inline-flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-lg text-sm font-semibold">
           <ClipboardList aria-hidden className="size-4" strokeWidth={1.75} />
           <span className="group-open:hidden">Show the numbers as a table</span>

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Page, Project, Scan } from "@/lib/data";
 import { formatMetric, rate, rateScore, type MetricKey, type Rating } from "@/lib/metrics";
 import { ProjectTabs } from "./project-tabs";
-import { Breadcrumbs, buttonClass, Card, cx, RatingChip, StatusChip } from "./ui";
+import { Breadcrumbs, buttonClass, Card, Chip, cx, ratingLabel, StatusChip, type Tone } from "./ui";
 
 export function PageHeading({
   crumbs,
@@ -13,20 +13,24 @@ export function PageHeading({
   description,
   actions,
   descriptionClassName,
+  titleClassName,
 }: {
-  crumbs: { label: string; href?: string }[];
+  crumbs?: { label: string; href?: string }[];
   title: string;
   status?: Project["status"];
   description: ReactNode;
   actions?: ReactNode;
   descriptionClassName?: string;
+  titleClassName?: string;
 }) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-6">
       <div className="min-w-0 flex-1">
-        <Breadcrumbs items={crumbs} />
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 lg:mt-5">
-          <h1 className="text-[32px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[40px]">{title}</h1>
+        {crumbs && <Breadcrumbs items={crumbs} />}
+        <div className={cx("flex flex-wrap items-center gap-x-4 gap-y-2", crumbs && "mt-4 lg:mt-5")}>
+          <h1 className={cx("text-[32px] leading-[1.05] font-bold tracking-[-0.03em] [overflow-wrap:anywhere] sm:text-[40px]", titleClassName)}>
+            {title}
+          </h1>
           {status && <StatusChip status={status} size="lg" />}
         </div>
         <p className={cx("mt-3 max-w-[64ch] text-[17px] lg:max-w-[90ch] leading-snug text-body lg:text-base", descriptionClassName)}>
@@ -60,22 +64,51 @@ export function MobileActions({ children }: { children: ReactNode }) {
 
 const BAR_MAX: Record<MetricKey | "score", number> = { lcp: 4, inp: 300, cls: 0.15, score: 100 };
 const BAR_COLOR: Record<Rating, string> = { poor: "bg-ink", "needs-work": "bg-slate", good: "bg-blue" };
+const RATING_TONE: Record<Rating, Tone> = { poor: "dark", "needs-work": "grey", good: "blue" };
 
-function MeterBar({ kind, value, previous, rating }: { kind: MetricKey | "score"; value: number; previous: number; rating: Rating }) {
-  const max = BAR_MAX[kind];
-  const pct = (v: number) => Math.min(100, (v / max) * 100);
-  const lowerIsBetter = kind !== "score";
-  const worse = lowerIsBetter ? value > previous : value < previous;
-  // When a metric got worse, the bar splits into where it was and what was added.
-  const segments = worse && lowerIsBetter ? [pct(previous), pct(value) - pct(previous)] : [pct(value)];
-  const rest = 100 - segments.reduce((a, b) => a + b, 0);
+export type BarSegment = { pct: number; color: string };
+
+/** A row of rounded segments with a light track for the rest. */
+export function SegmentBar({ segments }: { segments: BarSegment[] }) {
+  const rest = Math.max(0, 100 - segments.reduce((a, s) => a + s.pct, 0));
   return (
-    <div aria-hidden className="mt-auto flex h-3 gap-1 pt-0">
-      {segments.map((w, i) => (
-        <span key={i} className={cx("h-3 rounded-full", BAR_COLOR[rating])} style={{ width: `${w}%` }} />
+    <div aria-hidden className="mt-auto flex h-3 gap-1">
+      {segments.map((seg, i) => (
+        <span key={i} className={cx("h-3 rounded-full", seg.color)} style={{ width: `${seg.pct}%` }} />
       ))}
-      <span className="h-3 rounded-full bg-fill-2" style={{ width: `${rest}%` }} />
+      {rest > 0 && <span className="h-3 rounded-full bg-fill-2" style={{ width: `${rest}%` }} />}
     </div>
+  );
+}
+
+export function StatCard({
+  title,
+  tag,
+  value,
+  chip,
+  note,
+  segments,
+}: {
+  title: string;
+  tag: string;
+  value: string;
+  chip: { tone: Tone; label: string };
+  note: ReactNode;
+  segments: BarSegment[];
+}) {
+  return (
+    <Card className="flex flex-col gap-0 px-5 pt-5 pb-6 sm:px-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-base font-semibold">{title}</h2>
+        <span className="text-sm text-muted">{tag}</span>
+      </div>
+      <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]">{value}</p>
+      <p className="mt-5 mb-6 flex flex-wrap items-center gap-2 text-[15px] text-muted lg:mt-3 lg:mb-6 lg:text-sm">
+        <Chip tone={chip.tone}>{chip.label}</Chip>
+        {note}
+      </p>
+      <SegmentBar segments={segments} />
+    </Card>
   );
 }
 
@@ -97,20 +130,26 @@ export function MetricSummaryCard({
   rating?: Rating;
 }) {
   const rating = ratingOverride ?? (kind === "score" ? rateScore(value) : rate(kind, value));
-  const display = kind === "score" ? String(value) : formatMetric(kind, value);
+  const max = BAR_MAX[kind];
+  const pct = (v: number) => Math.min(100, (v / max) * 100);
+  // When a loading metric got worse, the bar splits into where it was and what was added.
+  const worse = kind !== "score" && value > previous;
+  const color = BAR_COLOR[rating];
+  const segments = worse
+    ? [
+        { pct: pct(previous), color },
+        { pct: pct(value) - pct(previous), color },
+      ]
+    : [{ pct: pct(value), color }];
   return (
-    <Card className="flex flex-col gap-0 px-5 pt-5 pb-6 sm:px-6">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-base font-semibold">{title}</h2>
-        <span className="text-sm text-muted">{tag}</span>
-      </div>
-      <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]">{display}</p>
-      <p className="mt-5 mb-6 flex flex-wrap items-center gap-2 text-[15px] text-muted lg:mt-3 lg:mb-6 lg:text-sm">
-        <RatingChip rating={rating} />
-        {change}
-      </p>
-      <MeterBar kind={kind} value={value} previous={previous} rating={rating} />
-    </Card>
+    <StatCard
+      title={title}
+      tag={tag}
+      value={kind === "score" ? String(value) : formatMetric(kind, value)}
+      chip={{ tone: RATING_TONE[rating], label: ratingLabel(rating) }}
+      note={change}
+      segments={segments}
+    />
   );
 }
 

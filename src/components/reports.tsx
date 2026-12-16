@@ -183,7 +183,7 @@ function ScheduleCard() {
               type="button"
               aria-label={`Remove ${p}`}
               onClick={() => setPeople(people.filter((x) => x !== p))}
-              className="grid size-6 cursor-pointer place-items-center rounded-full hover:bg-fill-2"
+              className="grid size-6 cursor-pointer place-items-center rounded-full transition-colors hover:bg-ink hover:text-white"
             >
               <X aria-hidden className="size-3.5" />
             </button>
@@ -209,7 +209,7 @@ function ScheduleCard() {
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-dashed border-outline px-3 text-[15px] hover:bg-fill"
+              className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-dashed border-outline px-3 text-[15px] transition-colors hover:border-ink hover:bg-ink hover:text-white"
             >
               <Plus aria-hidden className="size-4" />
               Add

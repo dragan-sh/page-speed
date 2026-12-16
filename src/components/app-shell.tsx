@@ -126,7 +126,7 @@ function SideLink({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
       className={cx(
         "flex min-h-12 items-center gap-3 rounded-full px-3.5 text-[15px] font-semibold transition-colors",
-        active ? "bg-ink text-white" : "text-ink-2 hover:bg-[#E8EAF0]",
+        active ? "bg-ink text-white" : "text-ink-2 hover:text-blue",
       )}
     >
       <Icon aria-hidden className="size-5" strokeWidth={1.75} />
@@ -165,7 +165,7 @@ function RoundButton({
       href={href}
       aria-label={badge ? `${label}, ${badge} unread` : label}
       className={cx(
-        "relative grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink transition-colors hover:bg-fill lg:size-12",
+        "relative grid size-10 shrink-0 place-items-center rounded-full bg-white text-ink transition-colors hover:bg-ink hover:text-white lg:size-12",
         className,
       )}
     >
@@ -219,7 +219,7 @@ function TopBar() {
         <Link
           href="/settings/"
           aria-label={`Your profile, ${account.name}`}
-          className="grid size-10 place-items-center rounded-full bg-ink text-sm font-bold text-white lg:size-12"
+          className="grid size-10 place-items-center rounded-full bg-ink text-sm font-bold text-white transition-colors hover:bg-blue lg:size-12"
         >
           {account.initials}
         </Link>

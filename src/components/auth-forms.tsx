@@ -68,7 +68,7 @@ export function SignInForm() {
         </Field>
         <div className="flex items-center justify-between gap-3 text-sm">
           <label className="flex cursor-pointer items-center gap-2.5 text-muted-2">
-            <input type="checkbox" defaultChecked className="size-5 cursor-pointer accent-blue" />
+            <input type="checkbox" defaultChecked className="size-5 cursor-pointer" />
             Keep me signed in
           </label>
           <button
@@ -153,7 +153,7 @@ export function SignUpForm() {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="size-5 cursor-pointer accent-blue"
+            className="size-5 cursor-pointer"
           />
           I agree to the Terms and the Privacy policy.
         </label>

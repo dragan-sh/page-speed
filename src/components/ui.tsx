@@ -92,16 +92,16 @@ export function CardTitle({ children, sub }: { children: ReactNode; sub?: ReactN
 type Variant = "blue" | "dark" | "white" | "soft" | "outline";
 
 const VARIANTS: Record<Variant, string> = {
-  blue: "bg-blue text-white hover:bg-blue-dark",
-  dark: "bg-ink text-white hover:bg-ink-2",
-  white: "bg-white text-ink hover:bg-fill",
-  soft: "bg-fill text-ink hover:bg-fill-2",
-  outline: "bg-white text-ink ring-1 ring-inset ring-outline hover:bg-fill",
+  blue: "bg-blue text-white hover:bg-ink",
+  dark: "bg-ink text-white hover:bg-blue",
+  white: "bg-white text-ink hover:bg-ink hover:text-white",
+  soft: "bg-fill text-ink hover:bg-ink hover:text-white",
+  outline: "bg-white text-ink ring-1 ring-inset ring-outline hover:bg-ink hover:text-white hover:ring-ink",
 };
 
 export function buttonClass(variant: Variant = "dark", size: "md" | "sm" = "md", className?: string) {
   return cx(
-    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
+    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.97]",
     size === "md" ? "min-h-12 px-6 text-[15px]" : "min-h-10 px-5 text-sm",
     VARIANTS[variant],
     className,

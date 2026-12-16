@@ -101,7 +101,7 @@ export function TeamScreen() {
                           setEditing(editing === m.id ? null : m.id);
                           setRemoving(null);
                         }}
-                        className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill hover:bg-fill-2"
+                        className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill transition-colors hover:bg-ink hover:text-white"
                       >
                         <Pencil aria-hidden className="size-4" strokeWidth={1.75} />
                       </button>
@@ -114,7 +114,7 @@ export function TeamScreen() {
                           setRemoving(removing === m.id ? null : m.id);
                           setEditing(null);
                         }}
-                        className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill hover:bg-fill-2 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill transition-colors hover:bg-ink hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-fill disabled:hover:text-ink"
                       >
                         <Trash2 aria-hidden className="size-4" strokeWidth={1.75} />
                       </button>
@@ -221,7 +221,7 @@ export function TeamScreen() {
                     key={a.id}
                     className={cx(
                       "cursor-pointer rounded-2xl px-3.5 py-3 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-blue",
-                      access === a.id ? "bg-blue-soft ring-1 ring-blue ring-inset" : "bg-fill hover:bg-fill-2",
+                      access === a.id ? "bg-blue-soft ring-1 ring-blue ring-inset" : "bg-fill transition-colors hover:bg-ink hover:text-white",
                     )}
                   >
                     <input type="radio" name="access" checked={access === a.id} onChange={() => setAccess(a.id)} className="sr-only" />

@@ -282,7 +282,7 @@ export function BudgetsScreen({ project }: { project: Project }) {
                       type="checkbox"
                       checked={people[i]}
                       onChange={() => setPeople((all) => all.map((v, n) => (n === i ? !v : v)))}
-                      className="size-5 accent-blue"
+                      className="size-5"
                     />
                     <Avatar initials={p.initials} />
                     <span>

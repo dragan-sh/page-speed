@@ -116,10 +116,10 @@ export function HandOffCard({ issue, pageName }: { issue: IssueDetail; pageName:
             key={label}
             type="button"
             onClick={run}
-            className="flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-full bg-white pr-2 pl-4 text-[17px] font-medium text-ink transition-colors hover:bg-blue-soft lg:min-h-12 lg:justify-between lg:text-[15px]"
+            className="group flex min-h-14 cursor-pointer items-center justify-center gap-3 rounded-full bg-white pr-2 pl-4 text-[17px] font-medium text-ink transition-colors hover:bg-ink hover:text-white lg:min-h-12 lg:justify-between lg:text-[15px]"
           >
             {label}
-            <span aria-hidden className="grid size-9 place-items-center rounded-full bg-ink text-white lg:size-8">
+            <span aria-hidden className="grid size-9 place-items-center rounded-full bg-ink text-white transition-colors group-hover:bg-blue lg:size-8">
               <Icon className="size-4" strokeWidth={1.75} />
             </span>
           </button>
@@ -159,7 +159,7 @@ export function IssueStatus({ releaseHref }: { releaseHref?: string }) {
                     detail: s.startsWith("Fixed") ? "We will confirm it on Monday's check." : undefined,
                   });
                 }}
-                className="size-5 accent-blue"
+                className="size-5"
               />
               {s}
             </label>

@@ -279,7 +279,7 @@ export function PagesCard({ project }: { project: Project }) {
                     href={`${base}/${page.slug}/`}
                     aria-label={`Open ${page.name}`}
                     tabIndex={-1}
-                    className="grid size-9 place-items-center rounded-full bg-fill group-hover:bg-fill-2"
+                    className="grid size-9 place-items-center rounded-full bg-fill transition-colors group-hover:bg-ink group-hover:text-white"
                   >
                     <ChevronRight aria-hidden className="size-4" />
                   </Link>

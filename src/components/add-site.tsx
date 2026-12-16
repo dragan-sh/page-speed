@@ -130,7 +130,7 @@ export function AddSiteWizard() {
                       onChange={() =>
                         setPages((all) => all.map((x, j) => (j === i ? { ...x, checked: !x.checked } : x)))
                       }
-                      className="size-5 shrink-0 cursor-pointer accent-blue"
+                      className="size-5 shrink-0 cursor-pointer"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{p.name}</span>
@@ -167,7 +167,7 @@ export function AddSiteWizard() {
               <Link
                 href="/test/"
                 aria-label="Change the test setup"
-                className="grid size-10 shrink-0 place-items-center rounded-full bg-white hover:bg-fill"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-white transition-colors hover:bg-ink hover:text-white"
               >
                 <PenLine aria-hidden className="size-4" strokeWidth={1.75} />
               </Link>
@@ -194,7 +194,7 @@ export function AddSiteWizard() {
                 type="button"
                 onClick={() => setStep(1)}
                 aria-label="Edit your site"
-                className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill hover:bg-fill-2"
+                className="grid size-10 cursor-pointer place-items-center rounded-full bg-fill transition-colors hover:bg-ink hover:text-white"
               >
                 <PenLine aria-hidden className="size-4" strokeWidth={1.75} />
               </button>

@@ -1,5 +1,7 @@
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ProjectsGate } from "@/components/empty-projects";
 import { MobileActions, PageHeading } from "@/components/project";
 import { ProjectsBrowser } from "@/components/projects-list";
 import { ButtonLink } from "@/components/ui";
@@ -22,7 +24,7 @@ export default function ProjectsPage() {
       </ButtonLink>
     </>
   );
-  return (
+  const list = (
     <>
       <PageHeading
         title="Projects"
@@ -32,5 +34,10 @@ export default function ProjectsPage() {
       <ProjectsBrowser sitesLeft={SITES_LIMIT - projects.length} sitesLimit={SITES_LIMIT} />
       <MobileActions>{actions("w-full")}</MobileActions>
     </>
+  );
+  return (
+    <Suspense fallback={list}>
+      <ProjectsGate>{list}</ProjectsGate>
+    </Suspense>
   );
 }

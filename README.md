@@ -4,7 +4,7 @@ A clickable showcase of PageSpeed Pilot, a web app for measuring and tracking ho
 
 The screens follow the locked Option 3 designs (desktop and mobile, N0 to N29).
 
-## Built so far
+## Screens
 
 - App shell: sidebar and top bar on desktop, top bar and floating bottom bar on mobile
 - **N0 Overview** (`/`): loading-time chart, pages by status, summary cards and every site with its 28-day trend
@@ -19,7 +19,20 @@ The screens follow the locked Option 3 designs (desktop and mobile, N0 to N29).
 - **N9 Add site** (`/add-site/`): a three-step wizard that ends with a simulated first check
 - **N8 Test a URL** (`/test/`): run a one-off test of any address and open its result
 - **N22 Sign in** and **N23 Sign up** (`/sign-in/`, `/sign-up/`): any details sign you in
-- Screens not built yet show a short "on its way" card, so every link goes somewhere
+- **N15 to N20 and N11, project tabs** (`/projects/acme-shop/pages/`, `budgets/`, `google-data/`, `competitors/`, `tags/`, `speed-and-sales/`, `settings/`): watched pages, budgets with live pass counts, Google field data, a competitor ranking and loading race, third-party tags, speed against sales, and project settings
+- **N10 Integrations** (`/integrations/`): connect tools and watch the count go up
+- **N14, N12, N13 Account settings** (`/settings/`, `/settings/team/`, `/settings/billing/`, plus Security and Notifications tabs): profile and role, team invites and access, plans and invoices
+- **N25 Notifications**: the panel that opens from the bell (and the envelope, for messages) in the top bar
+- **N26 Search** (`/search/?q=checkout`): type in the top bar and press Enter
+- **N27 Help** (`/help/`): searchable guides and questions, and a support form
+- **N24 Onboarding** (`/welcome/`): where Sign up lands
+
+## Showcase states
+
+Two states are opened with a URL flag, so you can show them without changing any data:
+
+- **N28 Empty account**: `/projects/?empty=1` (also linked from Help, "Add your first site")
+- **N29 Check failed**: `/projects/acme-shop/?check=failed`. Try again clears it.
 
 ## Run it
 

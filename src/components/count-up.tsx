@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const NUMBER = /\d+(?:\.\d+)?/;
+const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/;
 
 /**
  * Counts the first number in a label up from zero, such as "3.1 s" or "2 of 6",
@@ -22,11 +22,13 @@ export function CountUp({ value, delay = 250, duration = 900 }: { value: string 
       const frame = requestAnimationFrame(() => setShown(text));
       return () => cancelAnimationFrame(frame);
     }
-    const target = Number(match[0]);
+    const grouped = match[0].includes(",");
+    const target = Number(match[0].replace(/,/g, ""));
     const decimals = match[0].split(".")[1]?.length ?? 0;
     const before = text.slice(0, match.index);
     const after = text.slice((match.index ?? 0) + match[0].length);
-    const format = (n: number) => `${before}${n.toFixed(decimals)}${after}`;
+    const format = (n: number) =>
+      `${before}${grouped ? n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : n.toFixed(decimals)}${after}`;
     const start = performance.now() + delay;
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - start) / duration));

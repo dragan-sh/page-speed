@@ -72,7 +72,7 @@ function HowNotified() {
     <Card className="lg:px-6">
       <div className="flex items-center justify-between">
         <h2 className="text-[19px] font-semibold lg:text-[17px]">How you&apos;re notified</h2>
-        <Link href="/settings/" aria-label="Change how you're notified" className="grid size-10 place-items-center rounded-full bg-fill hover:bg-fill-2">
+        <Link href="/settings/notifications/" aria-label="Change how you're notified" className="grid size-10 place-items-center rounded-full bg-fill hover:bg-fill-2">
           <Pencil aria-hidden className="size-4" strokeWidth={1.75} />
         </Link>
       </div>

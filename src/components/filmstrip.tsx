@@ -1,7 +1,7 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { CheckResult } from "@/lib/data";
 import { Button, Card, cx } from "./ui";
 
@@ -95,6 +95,113 @@ export function Filmstrip({ frames }: { frames: CheckResult["frames"] }) {
         })}
       </ol>
       {button("mt-6 min-h-12 w-full text-[15px] lg:hidden")}
+    </Card>
+  );
+}
+
+/** How much of the page has drawn at time t, for a page whose main content shows at lcp. */
+function drawnAt(t: number, lcp: number) {
+  if (t >= lcp) return 5;
+  const share = t / lcp;
+  return share < 0.3 ? 1 : share < 0.5 ? 2 : 3;
+}
+
+/**
+ * Filmstrips of several loads, one row each, that play together.
+ * outline "all" highlights every frame from the main content on; "first" only the first.
+ */
+export function LoadingRace({
+  title,
+  sub,
+  playLabel,
+  times,
+  rows,
+  outline = "all",
+  extraAction,
+}: {
+  title: string;
+  sub: string;
+  playLabel: string;
+  times: number[];
+  rows: { label: string; lcp: number; you?: boolean }[];
+  outline?: "all" | "first";
+  extraAction?: ReactNode;
+}) {
+  const [step, setStep] = useState(-1);
+  const playing = step >= 0;
+
+  useEffect(() => {
+    if (step < 0) return;
+    const last = step >= times.length - 1;
+    const timer = setTimeout(() => setStep(last ? -1 : step + 1), last ? 1400 : 700);
+    return () => clearTimeout(timer);
+  }, [step, times.length]);
+
+  const button = (cls: string) => (
+    <Button variant="dark" size="sm" className={cls} aria-pressed={playing} onClick={() => setStep(playing ? -1 : 0)}>
+      {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
+      {playing ? "Stop" : playLabel}
+    </Button>
+  );
+
+  const cols = times.length;
+  return (
+    <Card className="lg:px-6">
+      <div className="flex items-start gap-4">
+        <div className="flex-1">
+          <h2 className="text-[17px] font-semibold lg:text-base">{title}</h2>
+          <p className="mt-1 text-sm text-muted-2">{sub}</p>
+        </div>
+        <div className="flex gap-2.5 max-lg:hidden">
+          {extraAction}
+          {button("")}
+        </div>
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {playing ? `${times[step].toFixed(1)} seconds` : ""}
+      </p>
+      <div
+        className="mt-5 grid gap-x-2 gap-y-4 lg:mt-3 lg:gap-x-3 lg:gap-y-3"
+        style={{ gridTemplateColumns: `minmax(64px, auto) repeat(${cols}, minmax(0, 1fr))` }}
+      >
+        {rows.map((row) => {
+          const first = times.findIndex((t) => t >= row.lcp);
+          return (
+            <div key={row.label} className="contents">
+              <p className={cx("self-center text-[15px] font-semibold [overflow-wrap:anywhere] lg:text-base", row.you && "text-blue")}>
+                {row.label}
+              </p>
+              {times.map((t, i) => {
+                const drawn = drawnAt(t, row.lcp);
+                const outlined = outline === "all" ? drawn >= 5 : i === first;
+                return (
+                  <div
+                    key={t}
+                    className={cx(
+                      "aspect-square rounded-xl bg-[#F6F7FA] transition-opacity duration-300 lg:rounded-2xl",
+                      rows.length > 2 ? "lg:aspect-[5/2]" : "lg:aspect-[16/9]",
+                      outlined ? "ring-[3px] ring-blue ring-inset" : "ring-1 ring-line ring-inset",
+                      playing && i > step && "opacity-35",
+                    )}
+                  >
+                    <Frame drawn={drawn} compact />
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+        <span />
+        {times.map((t) => (
+          <p key={t} className="text-center text-[13px] text-muted lg:text-left">
+            {Number.isInteger(t) ? t : t.toFixed(1)} s
+          </p>
+        ))}
+      </div>
+      <div className="mt-6 flex flex-col gap-2.5 lg:hidden">
+        {button("min-h-12 w-full text-[15px]")}
+        {extraAction}
+      </div>
     </Card>
   );
 }

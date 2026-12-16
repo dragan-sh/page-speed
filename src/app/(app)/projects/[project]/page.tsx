@@ -2,6 +2,8 @@ import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RunCheckButton, ShareButton } from "@/components/actions";
+import { Suspense } from "react";
+import { CheckFailedArea } from "@/components/check-failed";
 import { LcpTrend } from "@/components/lcp-trend";
 import { MetricSummaryCard, MobileActions, PagesCard, ProjectHeader, ScanHistory } from "@/components/project";
 import { ButtonLink } from "@/components/ui";
@@ -31,6 +33,15 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[proj
     </ButtonLink>
   );
 
+  const metricCards = (
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-4">
+        <MetricSummaryCard kind="lcp" title="Loading" tag="LCP" {...metrics.lcp} />
+        <MetricSummaryCard kind="inp" title="Responsiveness" tag="INP" {...metrics.inp} />
+        <MetricSummaryCard kind="cls" title="Stability" tag="CLS" {...metrics.cls} />
+        <MetricSummaryCard kind="score" title="Performance score" tag="Lighthouse" {...metrics.score} />
+      </div>
+  );
+
   return (
     <>
       <ProjectHeader
@@ -44,12 +55,16 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[proj
         }
       />
 
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-4">
-        <MetricSummaryCard kind="lcp" title="Loading" tag="LCP" {...metrics.lcp} />
-        <MetricSummaryCard kind="inp" title="Responsiveness" tag="INP" {...metrics.inp} />
-        <MetricSummaryCard kind="cls" title="Stability" tag="CLS" {...metrics.cls} />
-        <MetricSummaryCard kind="score" title="Performance score" tag="Lighthouse" {...metrics.score} />
-      </div>
+      <Suspense fallback={metricCards}>
+        <CheckFailedArea
+          site={project.name}
+          pagePath={focusPage.path}
+          pageHref={`/projects/${project.slug}/pages/${focusPage.slug}/`}
+          lastCheck={project.scans[1]?.title ?? "Monday"}
+        >
+          {metricCards}
+        </CheckFailedArea>
+      </Suspense>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:mt-5 lg:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         <LcpTrend

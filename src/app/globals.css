@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Design tokens taken from the locked Option 3 designs (design/locked/option3-2026-12-16). */
+@theme {
+  --font-sans: var(--font-urbanist), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ink: #020618;
+  --color-ink-2: #1a2033;
+  --color-body: #24315c;
+  --color-muted: #4e5b85;
+  --color-muted-2: #5a6072;
+  --color-slate: #45556c;
+  --color-blue: #1447e6;
+  --color-blue-dark: #0f38c0;
+  --color-blue-soft: #eff6ff;
+  --color-blue-tint: #afc3ff;
+  --color-canvas: #f3f4f7;
+  --color-fill: #f1f3f7;
+  --color-fill-2: #eef0f5;
+  --color-line: #e6e8ee;
+  --color-track: #e9ebf2;
+  --color-warn: #e2e8f0;
+  --color-outline: #8a91a6;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: lining-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.on-blue :focus-visible {
+  outline-color: #fff;
+}
+
+/* Hides the scrollbar on horizontally scrolling rows such as tabs. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.blue-card {
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, #6a98f7 0%, rgba(106, 152, 247, 0) 55%),
+    linear-gradient(160deg, #3463e9 0%, #3a5dd3 100%);
+  box-shadow:
+    0 12px 28px -18px rgba(20, 71, 230, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

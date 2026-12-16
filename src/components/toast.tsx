@@ -79,7 +79,7 @@ function ToastCard({ toast, onDone }: { toast: Toast; onDone: () => void }) {
   const detail = finished && toast.doneTitle ? toast.doneDetail : toast.detail;
 
   return (
-    <div className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-3xl bg-ink p-4 text-white shadow-[0_20px_40px_-20px_rgba(2,6,24,.6)]">
+    <div className="motion-toast pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-3xl bg-ink p-4 text-white shadow-[0_20px_40px_-20px_rgba(2,6,24,.6)]">
       {finished && (
         <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white text-ink">
           <Check aria-hidden className="size-4" strokeWidth={3} />

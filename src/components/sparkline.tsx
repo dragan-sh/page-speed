@@ -34,7 +34,7 @@ export function Sparkline({
       preserveAspectRatio="none"
       role="img"
       aria-label={label}
-      className={cx("block h-10 w-full", className)}
+      className={cx("motion-wipe block h-10 w-full", className)}
     >
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">

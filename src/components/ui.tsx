@@ -74,7 +74,7 @@ export function ratingLabel(rating: Rating) {
 
 export function Card({ className, children, ...rest }: ComponentProps<"section">) {
   return (
-    <section className={cx("rounded-3xl bg-white p-5 sm:p-6", className)} {...rest}>
+    <section className={cx("motion-card rounded-3xl bg-white p-5 sm:p-6", className)} {...rest}>
       {children}
     </section>
   );
@@ -101,7 +101,7 @@ const VARIANTS: Record<Variant, string> = {
 
 export function buttonClass(variant: Variant = "dark", size: "md" | "sm" = "md", className?: string) {
   return cx(
-    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-colors",
+    "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.97]",
     size === "md" ? "min-h-12 px-6 text-[15px]" : "min-h-10 px-5 text-sm",
     VARIANTS[variant],
     className,

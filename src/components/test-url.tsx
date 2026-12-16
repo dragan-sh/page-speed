@@ -68,7 +68,7 @@ export function TestUrl() {
   return (
     <>
       <form
-        className="blue-card on-blue mt-6 rounded-3xl p-6 sm:p-8"
+        className="motion-card blue-card on-blue mt-6 rounded-3xl p-6 sm:p-8"
         onSubmit={(e) => {
           e.preventDefault();
           start();

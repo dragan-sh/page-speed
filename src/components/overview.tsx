@@ -2,11 +2,12 @@
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { overview, projects, type Project } from "@/lib/data";
 import { formatMetric } from "@/lib/metrics";
 import { Sparkline } from "./sparkline";
 import { buttonClass, Card, Chip, cx, StatusChip } from "./ui";
+import { CountUp } from "./count-up";
 
 export function ScoreDelta({ delta }: { delta: number }) {
   if (delta === 0) return <Chip tone="grey" dot={false} className="font-semibold">steady</Chip>;
@@ -65,12 +66,12 @@ export function PagesByStatus() {
           <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2" />
         </label>
       </div>
-      <p className="mt-6 text-[40px] leading-none font-bold tracking-[-0.03em]">{total}</p>
+      <p className="mt-6 text-[40px] leading-none font-bold tracking-[-0.03em]"><CountUp value={total} /></p>
       <p className="mt-2 text-sm text-muted-2">
         pages checked {site === "all" ? `across ${projects.length} sites` : `on ${projects.find((p) => p.slug === site)?.name}`}
       </p>
       <ul className="mt-4 flex flex-col gap-4">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <li key={r.label}>
             <div className="flex items-baseline justify-between text-[15px]">
               <span>{r.label}</span>
@@ -80,7 +81,11 @@ export function PagesByStatus() {
               </span>
             </div>
             <div aria-hidden className="mt-2 h-2.5 rounded-full bg-fill-2">
-              <div className={cx("h-full rounded-full", r.color)} style={{ width: `${total ? (r.value / total) * 100 : 0}%` }} />
+              <div
+                key={site}
+                className={cx("motion-grow-w h-full rounded-full", r.color)}
+                style={{ width: `${total ? (r.value / total) * 100 : 0}%`, "--i": i } as CSSProperties}
+              />
             </div>
           </li>
         ))}
@@ -181,7 +186,7 @@ export function SitesCard() {
       <ul className="mt-5 flex flex-col gap-3 lg:hidden">
         {projects.map((p) => (
           <li key={p.slug}>
-            <Link href={`/projects/${p.slug}/`} className="block rounded-[20px] p-4 ring-1 ring-line ring-inset hover:bg-[#F7F8FB]">
+            <Link href={`/projects/${p.slug}/`} className="motion-lift block rounded-[20px] p-4 ring-1 ring-line ring-inset hover:bg-[#F7F8FB]">
               <span className="flex items-center justify-between">
                 <span className="text-[17px] font-bold">{p.name}</span>
                 <span aria-hidden className="grid size-9 place-items-center rounded-full bg-fill">

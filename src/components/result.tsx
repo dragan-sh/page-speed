@@ -1,8 +1,11 @@
 import { Info } from "lucide-react";
+import type { CSSProperties } from "react";
+import Link from "next/link";
 import type { CheckResult, Issue } from "@/lib/data";
 import { formatMetric, rate, rateScore, thresholdText, THRESHOLDS, type MetricKey, type Rating } from "@/lib/metrics";
 import { SendToDeveloperButton } from "./actions";
 import { Card, cx, RatingChip } from "./ui";
+import { CountUp } from "./count-up";
 
 export function InShort({ text }: { text: string }) {
   return (
@@ -36,17 +39,17 @@ export function MetricGauge({ metric, value, rating: override }: { metric: Metri
     <Card className="px-5 pt-5 pb-6 sm:px-6">
       <h2 className="text-base font-semibold">{GAUGE_TITLES[metric]}</h2>
       <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]">
-        {formatMetric(metric, value)}
+        <CountUp value={formatMetric(metric, value)} />
       </p>
       <div className="mt-5 lg:mt-3">
         <RatingChip rating={rating} />
       </div>
       <div className="relative mt-5 flex h-3 gap-1 lg:mt-4" aria-hidden>
         {zones.map((z, i) => (
-          <span key={i} className={cx("h-3 rounded-full", z.color)} style={{ width: `${z.w}%` }} />
+          <span key={i} className={cx("motion-grow-w h-3 rounded-full", z.color)} style={{ width: `${z.w}%`, "--i": i } as CSSProperties} />
         ))}
         <span
-          className="absolute top-1/2 h-6 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-white"
+          className="motion-slide absolute top-1/2 h-6 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-ink bg-white"
           style={{ left: `${pct(value)}%` }}
         />
       </div>
@@ -88,7 +91,16 @@ export function LighthouseScores({ scores }: { scores: CheckResult["scores"] }) 
   );
 }
 
-export function FixList({ issues, alsoWorthDoing }: { issues: Issue[]; alsoWorthDoing: string }) {
+export function FixList({
+  issues,
+  alsoWorthDoing,
+  issueBase,
+}: {
+  issues: Issue[];
+  alsoWorthDoing: string;
+  /** When set, each title links to its issue screen at issueBase + number. */
+  issueBase?: string;
+}) {
   return (
     <Card className="flex h-full flex-col">
       <div className="flex items-start gap-4">
@@ -107,7 +119,15 @@ export function FixList({ issues, alsoWorthDoing }: { issues: Issue[]; alsoWorth
             <div className="min-w-0 flex-1 lg:flex lg:gap-6">
               <div className="min-w-0 flex-1">
                 <p className="mb-1 text-[15px] font-semibold text-blue lg:hidden">{issue.gain}</p>
-                <h3 className="text-[18px] leading-snug font-semibold lg:text-base">{issue.title}</h3>
+                <h3 className="text-[18px] leading-snug font-semibold lg:text-base">
+                  {issueBase ? (
+                    <Link href={`${issueBase}${i + 1}/`} className="hover:text-blue hover:underline">
+                      {issue.title}
+                    </Link>
+                  ) : (
+                    issue.title
+                  )}
+                </h3>
                 <p className="mt-1 text-[15px] text-body lg:text-sm">{issue.detail}</p>
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Details">
                   {issue.tags.map((tag) => (
@@ -137,13 +157,15 @@ export function WhatLoadsFirst({ files }: { files: CheckResult["files"] }) {
         The slowest files on this page.{files.some((f) => f.blocking) ? " The dark one blocks loading." : ""}
       </p>
       <ul className="mt-2 flex flex-col">
-        {files.map((f) => (
+        {files.map((f, i) => (
           <li key={f.name} className="grid grid-cols-[150px_1fr] items-center gap-3 py-1.5 sm:grid-cols-[180px_1fr]">
             <span className="truncate font-mono text-[13px]">{f.name}</span>
             <span className="relative h-3">
               <span
-                className={cx("absolute h-3 rounded-full", f.blocking ? "bg-ink" : "bg-blue")}
-                style={{ left: `${(f.start / end) * 100}%`, width: `${((f.end - f.start) / end) * 100}%` }}
+                className={cx("motion-grow-w absolute h-3 rounded-full", f.blocking ? "bg-ink" : "bg-blue")}
+                style={
+                  { left: `${(f.start / end) * 100}%`, width: `${((f.end - f.start) / end) * 100}%`, "--i": i } as CSSProperties
+                }
               />
               <span className="sr-only">
                 {f.start.toFixed(1)} s to {f.end.toFixed(1)} s{f.blocking ? ", blocks loading" : ""}

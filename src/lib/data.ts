@@ -46,7 +46,17 @@ export type Page = {
   result: CheckResult;
 };
 
-export type Release = { name: string; date: string };
+export type Release = {
+  name: string;
+  date: string;
+  /** Short description, such as "payment widget". */
+  title?: string;
+  time?: string;
+  effect?: "slower" | "faster" | "none";
+  biggestChange?: string;
+  /** Hide from the chart, for small content changes. */
+  hideOnChart?: boolean;
+};
 
 export type Scan = {
   title: string;
@@ -370,16 +380,17 @@ export const projects: Project[] = [
       { title: "Mon 17 Nov", detail: "Mobile", score: 72, status: "needs-work" },
     ],
     releases: [
-      { name: "v2.11", date: "2026-10-21" },
-      { name: "v2.12", date: "2026-11-17" },
-      { name: "v2.13", date: "2026-11-25" },
-      { name: "v2.14", date: "2026-12-04" },
+      { name: "v2.11", date: "2026-10-21", title: "faster search", effect: "faster", biggestChange: "Category page −0.2 s", time: "10:05" },
+      { name: "v2.12", date: "2026-11-17", title: "new fonts", effect: "faster", biggestChange: "Homepage stability fixed (CLS 0.21 to 0.12)", time: "09:40" },
+      { name: "v2.13", date: "2026-11-25", title: "image CDN", effect: "faster", biggestChange: "Product page −0.7 s", time: "16:15" },
+      { name: "Black Friday banner", date: "2026-11-27", effect: "none", biggestChange: "Within normal variation", time: "08:00", hideOnChart: true },
+      { name: "v2.14", date: "2026-12-04", title: "payment widget", effect: "slower", biggestChange: "Checkout +1.3 s, Product page +0.4 s", time: "11:20" },
     ],
     focusRelease: "v2.14",
     trend: { base: 1.62, jump: { date: "2026-12-04", value: 3.1 }, drift: -0.003, competitor: 2.36, seed: 0 },
     trendPage: "checkout",
     scoreDelta: -8,
-    lastRelease: "v2.14, Tue",
+    lastRelease: "v2.14, Fri",
     openAlerts: 1,
     pages: [checkout, productPage, homepage, categoryPage],
   },
@@ -405,8 +416,8 @@ export const projects: Project[] = [
       { title: "Mon 17 Nov", detail: "Mobile", score: 87, status: "needs-work" },
     ],
     releases: [
-      { name: "v1.2", date: "2026-11-06" },
-      { name: "v1.3", date: "2026-12-02" },
+      { name: "v1.2", date: "2026-11-06", title: "newsletter form", effect: "none", biggestChange: "Within normal variation", time: "12:00" },
+      { name: "v1.3", date: "2026-12-02", title: "lighter theme", effect: "faster", biggestChange: "Article stability fixed (CLS 0.14 to 0.02)", time: "14:30" },
     ],
     focusRelease: "v1.3",
     trend: { base: 2.05, jump: { date: "2026-12-02", value: 1.9 }, drift: -0.002, competitor: 2.2, seed: 3 },

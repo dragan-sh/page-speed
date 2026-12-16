@@ -9,7 +9,7 @@ import { PROJECT_TABS } from "@/lib/tabs";
 export function generateStaticParams() {
   return projects.flatMap((p) =>
     Object.keys(TAB_SCREENS)
-      .filter((tab) => tab !== "pages")
+      .filter((tab) => tab !== "pages" && tab !== "releases")
       .map((tab) => ({ project: p.slug, tab })),
   );
 }

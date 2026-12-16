@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, ViewTransition, type ReactNode } from "react";
 import { account } from "@/lib/data";
 import { ToastProvider } from "./toast";
 import { buttonClass, cx } from "./ui";
@@ -61,7 +61,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="min-w-0 flex-1 px-4 pt-3 pb-32 sm:px-6 lg:pt-[22px] lg:pr-[22px] lg:pb-12 lg:pl-7">
           <TopBar />
           <main id="main" className="mx-auto mt-5 max-w-[1640px] lg:mt-6">
-            {children}
+            {/* A new key per screen, so its cards rise in and the old screen fades out. */}
+            <ViewTransition key={pathname} exit="page-exit" enter="none" default="none">
+              <div className="page-stagger">{children}</div>
+            </ViewTransition>
           </main>
         </div>
       </div>
@@ -257,14 +260,14 @@ function BottomNav({ pathname }: { pathname: string }) {
   return (
     <div className="lg:hidden">
       {moreOpen && (
-        <div className="fixed inset-0 z-40 bg-ink/30" onClick={() => setMoreOpen(false)} aria-hidden />
+        <div className="fixed inset-0 z-40 bg-ink/30 [animation:fade-in_200ms_ease-out]" onClick={() => setMoreOpen(false)} aria-hidden />
       )}
       {moreOpen && (
         <div
           id="more-sheet"
           role="dialog"
           aria-label="More"
-          className="fixed inset-x-3 bottom-[104px] z-50 rounded-[28px] bg-white p-3 shadow-[0_24px_60px_-28px_rgba(2,6,24,.5)]"
+          className="motion-sheet fixed inset-x-3 bottom-[104px] z-50 rounded-[28px] bg-white p-3 shadow-[0_24px_60px_-28px_rgba(2,6,24,.5)]"
         >
           <div className="flex items-center justify-between px-3 pt-1 pb-2">
             <h2 className="text-base font-semibold">More</h2>

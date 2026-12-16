@@ -25,7 +25,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[proj
   const focusPage = project.pages.find((p) => p.slug === project.trendPage) ?? project.pages[0];
 
   const addRelease = (cls: string) => (
-    <ButtonLink href={`/projects/${project.slug}/releases/`} variant="white" className={cls}>
+    <ButtonLink href={`/projects/${project.slug}/releases/#add-release`} variant="white" className={cls}>
       <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
       Add release
     </ButtonLink>

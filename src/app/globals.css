@@ -63,11 +63,183 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
+/*
+ * Motion. One easing and a short set of durations, used everywhere:
+ * - cards rise into place, one after another, when a screen opens;
+ * - bars grow from zero to their value, lines draw from left to right;
+ * - numbers count up (see components/count-up.tsx);
+ * - the old screen fades out quickly when you navigate (view transitions).
+ * Keyframes that only give a "from" state animate to the element's own value,
+ * so a bar with an inline width grows to that width.
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 180ms;
+  --motion-base: 520ms;
+  --motion-slow: 900ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes grow-w {
+  from {
+    width: 0;
+  }
+}
+@keyframes grow-h {
+  from {
+    height: 0;
+  }
+}
+@keyframes slide-left {
+  from {
+    left: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/*
+ * Cards rise one after another. --base comes from the card's place on the
+ * screen (set on the screen's top-level blocks), --k from its place in its row.
+ */
+.page-stagger > :nth-child(2) { --base: 60ms; }
+.page-stagger > :nth-child(3) { --base: 120ms; }
+.page-stagger > :nth-child(4) { --base: 180ms; }
+.page-stagger > :nth-child(5) { --base: 240ms; }
+.page-stagger > :nth-child(n + 6) { --base: 300ms; }
+
+.motion-card {
+  animation: rise var(--motion-base) var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms));
+}
+.motion-card:nth-child(2) { --k: 60ms; }
+.motion-card:nth-child(3) { --k: 120ms; }
+.motion-card:nth-child(4) { --k: 180ms; }
+.motion-card:nth-child(n + 5) { --k: 240ms; }
+
+/* Charts start a little after their card. */
+.motion-grow-w {
+  animation: grow-w var(--motion-slow) var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 200ms + var(--i, 0) * 70ms);
+}
+.motion-grow-h {
+  animation: grow-h var(--motion-slow) var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 200ms + var(--i, 0) * 90ms);
+}
+.motion-slide {
+  animation: slide-left var(--motion-slow) var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 200ms);
+}
+.motion-draw {
+  stroke-dasharray: 1;
+  animation: draw 1200ms var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 150ms);
+}
+.motion-fade {
+  animation: fade-in var(--motion-slow) var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 400ms + var(--i, 0) * 60ms);
+}
+.motion-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 420ms var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 700ms + var(--i, 0) * 80ms);
+}
+.motion-wipe {
+  animation: wipe 1100ms var(--ease-out) both;
+  animation-delay: calc(var(--base, 0ms) + var(--k, 0ms) + 200ms);
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.motion-toast {
+  animation: toast-in 320ms var(--ease-out) both;
+}
+.motion-sheet {
+  animation: sheet-in 320ms var(--ease-out) both;
+}
+
+/* Clickable cards lift a little under the pointer. */
+.motion-lift {
+  transition:
+    transform var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .motion-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -22px rgba(2, 6, 24, 0.35);
+  }
+}
+
+/* Navigating between screens: the old screen fades out quickly; the new one's cards rise in. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(.page-exit) {
+  animation: 160ms ease-in both fade-out;
+}
+::view-transition-new(.page-exit) {
+  animation: none;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

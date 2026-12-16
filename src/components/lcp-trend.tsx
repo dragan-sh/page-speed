@@ -1,7 +1,7 @@
 "use client";
 
 import { ClipboardList, TriangleAlert } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { Release } from "@/lib/data";
 import { formatMetric, rate, type Rating } from "@/lib/metrics";
 import { lcpSeries, shortDate, type Point, type Trend } from "@/lib/series";
@@ -85,7 +85,7 @@ export function LcpTrend({
   const tableId = useId();
 
   const points = useMemo(() => lcpSeries(range, trend), [range, trend]);
-  const inRange = releases.filter((r) => r.date >= points[0].date);
+  const inRange = releases.filter((r) => !r.hideOnChart && r.date >= points[0].date);
   const release = inRange.find((r) => r.name === selected) ?? inRange.at(-1);
   const releaseIndex = release ? points.findIndex((p) => p.date >= release.date) : -1;
 
@@ -181,7 +181,7 @@ export function LcpTrend({
   );
 
   return (
-    <section className="blue-card on-blue flex h-full flex-col rounded-3xl p-5 sm:p-6" aria-labelledby={`${tableId}-h`}>
+    <section className="motion-card blue-card on-blue flex h-full flex-col rounded-3xl p-5 sm:p-6" aria-labelledby={`${tableId}-h`}>
       <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <h2 id={`${tableId}-h`} className="text-base font-semibold sm:text-[17px]">
@@ -280,7 +280,9 @@ export function LcpTrend({
                 </text>
               </g>
             ))}
-            <path d={area} fill={`url(#${tableId}-fill)`} />
+            {/* Keyed by range, so switching 7, 30 or 90 days draws the line again. */}
+            <g key={range}>
+            <path d={area} fill={`url(#${tableId}-fill)`} className="motion-fade" />
             <line
               x1={padL}
               x2={width - padR}
@@ -290,13 +292,31 @@ export function LcpTrend({
               strokeDasharray="6 5"
               strokeWidth={1.5}
             />
-            <path d={competitorLine} fill="none" stroke="#AFC3FF" strokeWidth={2.5} strokeDasharray="0.5 5" strokeLinecap="round" />
-            <path d={line} fill="none" stroke="#fff" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-            {shownReleases.map((r) => {
+            <path
+              d={competitorLine}
+              fill="none"
+              stroke="#AFC3FF"
+              strokeWidth={2.5}
+              strokeDasharray="0.5 5"
+              strokeLinecap="round"
+              className="motion-fade"
+              style={{ "--i": 2 } as CSSProperties}
+            />
+            <path
+              d={line}
+              pathLength={1}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={2.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              className="motion-draw"
+            />
+            {shownReleases.map((r, n) => {
               const i = points.findIndex((p) => p.date >= r.date);
               if (i < 0) return null;
               return (
-                <g key={r.name}>
+                <g key={r.name} className="motion-fade" style={{ "--i": 4 + n } as CSSProperties}>
                   <line
                     x1={x(i)}
                     x2={x(i)}
@@ -317,7 +337,8 @@ export function LcpTrend({
             {active !== null && (
               <line x1={x(active)} x2={x(active)} y1={padT} y2={y(0)} stroke="rgba(255,255,255,.5)" strokeWidth={1} />
             )}
-            <circle cx={x(tipIndex)} cy={y(tip.value)} r={6.5} fill="#1447E6" stroke="#fff" strokeWidth={3} />
+            <circle cx={x(tipIndex)} cy={y(tip.value)} r={6.5} fill="#1447E6" stroke="#fff" strokeWidth={3} className="motion-pop" />
+            </g>
             {xLabels.map((l) => (
               <text
                 key={`${l.i}-${l.text}`}
@@ -379,11 +400,14 @@ export function LcpTrend({
             {/* Tooltip */}
             {!(compact && active === null) && (
               <span
-                className="pointer-events-none absolute -translate-x-1/2 rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm"
-                style={{
-                  left: Math.min(Math.max(x(tipIndex), 90), width - 90),
-                  top: Math.max(0, y(tip.value) - 48),
-                }}
+                className="motion-fade pointer-events-none absolute -translate-x-1/2 rounded-full bg-white px-4 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink shadow-sm"
+                style={
+                  {
+                    left: Math.min(Math.max(x(tipIndex), 90), width - 90),
+                    top: Math.max(0, y(tip.value) - 48),
+                    "--i": 8,
+                  } as CSSProperties
+                }
               >
                 {shortDate(tip.date)}
                 {tipRelease ? `, ${tipRelease.name}` : ""} · {formatMetric("lcp", tip.value)}

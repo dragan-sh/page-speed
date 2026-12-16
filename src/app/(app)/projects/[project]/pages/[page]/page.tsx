@@ -6,6 +6,7 @@ import { CheckResultBody } from "@/components/check-result-body";
 import { MobileActions, PageHeading } from "@/components/project";
 import { ButtonLink } from "@/components/ui";
 import { getPage, getProject, projects } from "@/lib/data";
+import { releaseHref } from "@/lib/releases";
 
 export function generateStaticParams() {
   return projects.flatMap((p) => p.pages.map((page) => ({ project: p.slug, page: page.slug })));
@@ -27,9 +28,12 @@ export default async function CheckResultPage({ params }: PageProps<"/projects/[
   if (!project || !page) notFound();
   const { result } = page;
   const site = project.name.replace(/\/$/, "");
+  const compareHref = project.focusRelease
+    ? `${releaseHref(project, project.focusRelease)}?page=${page.slug}`
+    : `/projects/${project.slug}/releases/`;
 
   const compare = (cls: string) => (
-    <ButtonLink href={`/projects/${project.slug}/releases/`} variant="white" className={cls}>
+    <ButtonLink href={compareHref} variant="white" className={cls}>
       <ArrowRightLeft aria-hidden className="size-[18px]" strokeWidth={1.75} />
       Compare with last week
     </ButtonLink>
@@ -56,7 +60,7 @@ export default async function CheckResultPage({ params }: PageProps<"/projects/[
         }
       />
 
-      <CheckResultBody page={page} />
+      <CheckResultBody page={page} issueBase={`/projects/${project.slug}/pages/${page.slug}/issues/`} />
 
       <MobileActions>
         {compare("w-full")}

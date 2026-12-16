@@ -18,7 +18,7 @@ export function PageHeading({
   crumbs?: { label: string; href?: string }[];
   title: string;
   status?: Project["status"];
-  description: ReactNode;
+  description?: ReactNode;
   actions?: ReactNode;
   descriptionClassName?: string;
   titleClassName?: string;
@@ -33,23 +33,38 @@ export function PageHeading({
           </h1>
           {status && <StatusChip status={status} size="lg" />}
         </div>
-        <p className={cx("mt-3 max-w-[64ch] text-[17px] lg:max-w-[90ch] leading-snug text-body lg:text-base", descriptionClassName)}>
-          {description}
-        </p>
+        {description && (
+          <p className={cx("mt-3 max-w-[64ch] text-[17px] lg:max-w-[90ch] leading-snug text-body lg:text-base", descriptionClassName)}>
+            {description}
+          </p>
+        )}
       </div>
       {actions && <div className="hidden shrink-0 gap-3 lg:flex">{actions}</div>}
     </div>
   );
 }
 
-export function ProjectHeader({ project, actions }: { project: Project; actions?: ReactNode }) {
+export function ProjectHeader({
+  project,
+  actions,
+  section,
+}: {
+  project: Project;
+  actions?: ReactNode;
+  /** Tab name, added to the breadcrumbs on tab screens. */
+  section?: string;
+}) {
   return (
     <>
       <PageHeading
-        crumbs={[{ label: "Overview", href: "/" }, { label: project.name }]}
+        crumbs={
+          section
+            ? [{ label: "Overview", href: "/" }, { label: project.name, href: `/projects/${project.slug}/` }, { label: section }]
+            : [{ label: "Overview", href: "/" }, { label: project.name }]
+        }
         title={project.name}
         status={project.status}
-        description={project.summary}
+        description={section ? undefined : project.summary}
         actions={actions}
       />
       <ProjectTabs slug={project.slug} />

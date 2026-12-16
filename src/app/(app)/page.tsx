@@ -12,7 +12,7 @@ export default function OverviewPage() {
   const { good, needsWork, poor } = overview.byStatus;
   const total = good + needsWork + poor;
   const review = (cls: string) => (
-    <ButtonLink href="/projects/acme-shop/releases/" variant="white" className={cls}>
+    <ButtonLink href="/projects/acme-shop/releases/v2-14/" variant="white" className={cls}>
       Review what changed
     </ButtonLink>
   );
@@ -23,8 +23,8 @@ export default function OverviewPage() {
         title={`Good morning, ${account.firstName}`}
         description={
           <>
-            2 of your 3 sites pass Google&apos;s speed check. Checkout on acme-shop.com got slower after Tuesday&apos;s
-            release v2.14.
+            2 of your 3 sites pass Google&apos;s speed check. Checkout on acme-shop.com got slower after last
+            Friday&apos;s release v2.14.
             <span className="mt-2 block text-[15px] text-muted-2 lg:text-sm">
               Mobile data from Google, last 28 days. Last checked {overview.lastChecked}.
             </span>

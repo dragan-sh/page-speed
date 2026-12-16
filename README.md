@@ -10,6 +10,11 @@ The screens follow the locked Option 3 designs (desktop and mobile, N0 to N29).
 - **N0 Overview** (`/`): loading-time chart, pages by status, summary cards and every site with its 28-day trend
 - **N1 Project overview** (`/projects/acme-shop/`, also `acme-blog` and `acme-de`): Core Web Vitals cards, an interactive loading-time chart with release markers and 7, 30 and 90 day ranges, scan history and the pages table
 - **N2 Check result** (`/projects/acme-shop/pages/checkout/` and every other page): the summary, metric gauges, Lighthouse scores, what to fix first, what loads first and a filmstrip that plays in slow motion
+- **N3 Issue** (`/projects/acme-shop/pages/checkout/issues/1/`, linked from every "Fix these first" item): what's wrong, why it matters, how to fix it, hand-off actions and a status you can change
+- **N5 Releases** (`/projects/acme-shop/releases/`): every release with its effect, and a form that adds a new one
+- **N6 Release compare** (`/projects/acme-shop/releases/v2-14/`, and every other release): before and after for each page, the change in one number, side-by-side filmstrips and what the release added
+- **N4 Alerts** (`/alerts/`): open and resolved alerts, mute for 7 days, how you're notified and budgets
+- **N7 Reports** (`/reports/`): a live preview that follows the report settings, earlier reports, sharing and a weekly schedule
 - **N21 Projects** (`/projects/`): filter, search and sort the sites
 - **N9 Add site** (`/add-site/`): a three-step wizard that ends with a simulated first check
 - **N8 Test a URL** (`/test/`): run a one-off test of any address and open its result

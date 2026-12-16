@@ -85,7 +85,7 @@ export function LcpTrend({
   const tableId = useId();
 
   const points = useMemo(() => lcpSeries(range, trend), [range, trend]);
-  const inRange = releases.filter((r) => r.date >= points[0].date);
+  const inRange = releases.filter((r) => !r.hideOnChart && r.date >= points[0].date);
   const release = inRange.find((r) => r.name === selected) ?? inRange.at(-1);
   const releaseIndex = release ? points.findIndex((p) => p.date >= release.date) : -1;
 

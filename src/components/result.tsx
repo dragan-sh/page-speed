@@ -1,4 +1,5 @@
 import { Info } from "lucide-react";
+import Link from "next/link";
 import type { CheckResult, Issue } from "@/lib/data";
 import { formatMetric, rate, rateScore, thresholdText, THRESHOLDS, type MetricKey, type Rating } from "@/lib/metrics";
 import { SendToDeveloperButton } from "./actions";
@@ -88,7 +89,16 @@ export function LighthouseScores({ scores }: { scores: CheckResult["scores"] }) 
   );
 }
 
-export function FixList({ issues, alsoWorthDoing }: { issues: Issue[]; alsoWorthDoing: string }) {
+export function FixList({
+  issues,
+  alsoWorthDoing,
+  issueBase,
+}: {
+  issues: Issue[];
+  alsoWorthDoing: string;
+  /** When set, each title links to its issue screen at issueBase + number. */
+  issueBase?: string;
+}) {
   return (
     <Card className="flex h-full flex-col">
       <div className="flex items-start gap-4">
@@ -107,7 +117,15 @@ export function FixList({ issues, alsoWorthDoing }: { issues: Issue[]; alsoWorth
             <div className="min-w-0 flex-1 lg:flex lg:gap-6">
               <div className="min-w-0 flex-1">
                 <p className="mb-1 text-[15px] font-semibold text-blue lg:hidden">{issue.gain}</p>
-                <h3 className="text-[18px] leading-snug font-semibold lg:text-base">{issue.title}</h3>
+                <h3 className="text-[18px] leading-snug font-semibold lg:text-base">
+                  {issueBase ? (
+                    <Link href={`${issueBase}${i + 1}/`} className="hover:text-blue hover:underline">
+                      {issue.title}
+                    </Link>
+                  ) : (
+                    issue.title
+                  )}
+                </h3>
                 <p className="mt-1 text-[15px] text-body lg:text-sm">{issue.detail}</p>
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Details">
                   {issue.tags.map((tag) => (

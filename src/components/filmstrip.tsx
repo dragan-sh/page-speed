@@ -5,15 +5,17 @@ import { useEffect, useState } from "react";
 import type { CheckResult } from "@/lib/data";
 import { Button, Card, cx } from "./ui";
 
-function Frame({ drawn }: { drawn: number }) {
+export function Frame({ drawn, compact }: { drawn: number; compact?: boolean }) {
   // A wireframe of the page at this moment: text lines, then the main image.
-  const line = "h-2 rounded-full bg-[#D5D9E5] lg:h-1.5";
+  // Compact frames (small squares on phones) keep only a few centred lines.
+  const line = cx("h-2 rounded-full bg-[#D5D9E5] lg:h-1.5", compact && "max-lg:h-1.5");
+  const image = cx("my-1 h-8 rounded-md bg-[#C9D6FF] lg:h-[42%]", compact && "max-lg:hidden");
   return (
-    <div aria-hidden className="flex h-full flex-col gap-1.5 p-3 lg:gap-1.5">
+    <div aria-hidden className={cx("flex h-full flex-col gap-1.5 p-3 lg:gap-1.5", compact && "max-lg:justify-center max-lg:gap-1 max-lg:p-2")}>
       {drawn >= 1 && <span className={line} />}
       {drawn >= 2 && <span className={line} />}
       {drawn >= 3 && <span className={line} />}
-      {drawn >= 5 && <span className="my-1 h-8 rounded-md bg-[#C9D6FF] lg:h-[42%]" />}
+      {drawn >= 5 && <span className={image} />}
       {drawn >= 5 && <span className={line} />}
       {drawn >= 6 && <span className={line} />}
     </div>

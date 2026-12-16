@@ -24,7 +24,7 @@ export function ProjectTabs({ slug }: { slug: string }) {
       <ul className="no-scrollbar flex gap-0 overflow-x-auto border-b border-line px-4 sm:px-6 lg:inline-flex lg:max-w-full lg:gap-1 lg:rounded-full lg:border-0 lg:bg-white lg:p-1.5">
         {PROJECT_TABS.map((tab, i) => {
           const href = tab.slug ? `${base}/${tab.slug}` : base;
-          const active = pathname === href;
+          const active = tab.slug ? pathname === href || pathname.startsWith(`${href}/`) : pathname === href;
           return (
             <li key={tab.slug} className="shrink-0">
               <Link

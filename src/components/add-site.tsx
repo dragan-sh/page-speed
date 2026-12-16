@@ -206,7 +206,7 @@ export function AddSiteWizard() {
               <dd className="font-semibold">{goal}</dd>
             </dl>
           </Card>
-          <section className="blue-card rounded-3xl p-6">
+          <section className="motion-card blue-card rounded-3xl p-6">
             <h2 className="text-[17px] font-semibold lg:text-base">What happens next</h2>
             <ol className="mt-2 list-inside list-decimal space-y-1.5 text-[15px] text-white/95 lg:text-sm">
               <li>

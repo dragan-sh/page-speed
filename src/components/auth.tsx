@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./ui";
 
 const glass = "border border-white/45 bg-white/15 backdrop-blur-md shadow-[0_20px_40px_-24px_rgba(7,20,80,.55)]";
@@ -36,7 +36,7 @@ export function AuthShowcase() {
           <div className="mt-4 flex h-36 items-end gap-[3%]">
             {bars.map((b, i) => (
               <span key={i} className="relative h-full flex-1 rounded-full bg-[#EEF0F5]">
-                <span className={cx("absolute inset-x-0 bottom-0 rounded-full", b.c)} style={{ height: `${b.h}%` }} />
+                <span className={cx("motion-grow-h absolute inset-x-0 bottom-0 rounded-full", b.c)} style={{ height: `${b.h}%`, "--i": i } as CSSProperties} />
               </span>
             ))}
           </div>
@@ -133,7 +133,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo.svg" alt="" width={186} height={61} className="h-auto w-[150px] lg:w-[186px]" />
       </Link>
-      <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-8 lg:py-12">{children}</main>
+      <main className="motion-card mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-8 lg:py-12">{children}</main>
       <p className="text-center text-sm">
         © 2026 PageSpeed Pilot.{" "}
         <Link href="/help/" className="text-blue hover:underline">

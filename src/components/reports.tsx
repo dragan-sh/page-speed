@@ -6,6 +6,7 @@ import { projects } from "@/lib/data";
 import { buildReport, earlierReports, type Period, type Report, type Visitors } from "@/lib/reports";
 import { Button, Card, CardTitle, cx, StatusChip } from "./ui";
 import { useToast } from "./toast";
+import { CountUp } from "./count-up";
 
 function ReportPreview({ report }: { report: Report }) {
   return (
@@ -43,7 +44,7 @@ function ReportPreview({ report }: { report: Report }) {
                 <p className="text-sm text-muted">{t.label}</p>
                 <p className={cx("text-[13px] sm:hidden", t.strongNote ? "text-ink" : "text-muted")}>{t.note}</p>
               </div>
-              <p className="text-[22px] font-bold tracking-[-0.02em] sm:mt-1 sm:text-[34px] sm:leading-tight">{t.value}</p>
+              <p className="text-[22px] font-bold tracking-[-0.02em] sm:mt-1 sm:text-[34px] sm:leading-tight"><CountUp value={t.value} /></p>
               <p className={cx("mt-0.5 text-[13px] max-sm:hidden", t.strongNote ? "text-ink" : "text-muted")}>{t.note}</p>
             </li>
           ))}
@@ -313,7 +314,7 @@ export function ReportsScreen() {
   );
 
   return (
-    <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_512px]">
+    <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_512px]">
       <div className="flex flex-col gap-5">
         <div aria-live="polite">
           <ReportPreview report={report} />

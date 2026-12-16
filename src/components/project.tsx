@@ -1,10 +1,11 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Page, Project, Scan } from "@/lib/data";
 import { formatMetric, rate, rateScore, type MetricKey, type Rating } from "@/lib/metrics";
 import { ProjectTabs } from "./project-tabs";
 import { Breadcrumbs, buttonClass, Card, Chip, cx, ratingLabel, StatusChip, type Tone } from "./ui";
+import { CountUp } from "./count-up";
 
 export function PageHeading({
   crumbs,
@@ -89,7 +90,11 @@ export function SegmentBar({ segments }: { segments: BarSegment[] }) {
   return (
     <div aria-hidden className="mt-auto flex h-3 gap-1">
       {segments.map((seg, i) => (
-        <span key={i} className={cx("h-3 rounded-full", seg.color)} style={{ width: `${seg.pct}%` }} />
+        <span
+          key={i}
+          className={cx("motion-grow-w h-3 rounded-full", seg.color)}
+          style={{ width: `${seg.pct}%`, "--i": i } as CSSProperties}
+        />
       ))}
       {rest > 0 && <span className="h-3 rounded-full bg-fill-2" style={{ width: `${rest}%` }} />}
     </div>
@@ -117,7 +122,7 @@ export function StatCard({
         <h2 className="text-base font-semibold">{title}</h2>
         <span className="text-sm text-muted">{tag}</span>
       </div>
-      <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]">{value}</p>
+      <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]"><CountUp value={value} /></p>
       <p className="mt-5 mb-6 flex flex-wrap items-center gap-2 text-[15px] text-muted lg:mt-3 lg:mb-6 lg:text-sm">
         <Chip tone={chip.tone}>{chip.label}</Chip>
         {note}
@@ -172,7 +177,7 @@ export function ScanHistory({ project }: { project: Project }) {
   return (
     <Card className="flex h-full flex-col">
       <h2 className="text-base font-semibold">Scan history</h2>
-      <p className="mt-6 text-[40px] leading-none font-bold tracking-[-0.03em]">{project.totalChecks}</p>
+      <p className="mt-6 text-[40px] leading-none font-bold tracking-[-0.03em]"><CountUp value={project.totalChecks} /></p>
       <p className="mt-2 text-sm text-muted-2">checks so far, {project.schedule}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Pill>{project.nextCheck}</Pill>

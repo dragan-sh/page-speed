@@ -40,3 +40,12 @@ The site is a static export (`output: "export"`), so it deploys to Vercel with n
 - `src/components/`: the shell, cards, chart and result sections
 - `src/app/(app)/`: the routes
 - `public/brand/`: the logo from the locked brand files
+
+## Motion
+
+Every screen uses the same small set of motion rules, defined in `src/app/globals.css`:
+
+- Cards rise into place one after another when a screen opens, and the old screen fades out quickly when you navigate (React view transitions).
+- Bars grow from zero, chart lines draw from left to right, release markers fade in and big numbers count up (`src/components/count-up.tsx`).
+- Buttons press in slightly, and clickable cards lift under the pointer.
+- With the system's reduced-motion setting on, everything appears without animation.

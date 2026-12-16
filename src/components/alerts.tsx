@@ -6,6 +6,7 @@ import { useState } from "react";
 import { budgets, notifySettings, openAlerts, recentlyResolved, resolvedAlerts, type Alert, type ResolvedAlert } from "@/lib/alerts";
 import { buttonClass, Card, Chip, cx, RatingChip } from "./ui";
 import { useToast } from "./toast";
+import { CountUp } from "./count-up";
 
 function AlertCard({ alert, onMute }: { alert: Alert; onMute: () => void }) {
   const poor = alert.rating === "poor";
@@ -97,11 +98,11 @@ function BudgetsCard() {
     <Card className="lg:px-6">
       <h2 className="text-[19px] font-semibold lg:text-[17px]">Budgets</h2>
       <p className="mt-6 text-[40px] leading-none font-bold tracking-[-0.03em]">
-        {budgets.broken} of {budgets.total}
+        <CountUp value={`${budgets.broken} of ${budgets.total}`} />
       </p>
       <p className="mt-2 text-sm text-muted">speed budgets broken right now</p>
       <div aria-hidden className="mt-2 h-3 rounded-full bg-fill-2">
-        <div className="h-3 rounded-full bg-ink" style={{ width: `${(budgets.broken / budgets.total) * 100}%` }} />
+        <div className="motion-grow-w h-3 rounded-full bg-ink" style={{ width: `${(budgets.broken / budgets.total) * 100}%` }} />
       </div>
       <Link href="/projects/acme-shop/budgets/" className="mt-4 inline-flex items-center gap-2 text-[17px] font-medium text-blue hover:underline lg:text-[15px]">
         <ArrowRight aria-hidden className="size-4" />
@@ -141,7 +142,7 @@ export function AlertsScreen() {
         ))}
       </div>
 
-      <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_512px]">
+      <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_512px]">
         <div className="flex flex-col gap-5">
           {tab === "open" ? (
             <>

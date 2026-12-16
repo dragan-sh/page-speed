@@ -104,7 +104,7 @@ export function ReleasesScreen({
         </Card>
       )}
 
-      <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_512px]">
+      <div className="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_512px]">
         <Card className="lg:px-6 xl:min-h-full">
           <CardTitle sub="Each release is compared with the week before it. Mobile, loading speed.">Releases</CardTitle>
           {rows.length === 0 ? (
@@ -135,7 +135,7 @@ export function ReleasesScreen({
                       </td>
                       <td className="px-3 py-3.5">{r.biggestChange}</td>
                       <td className="py-3.5 pl-3 text-right">
-                        <CompareLink base={base} r={r} className="min-w-40" />
+                        <CompareLink base={base} r={r} className="2xl:min-w-40" />
                       </td>
                     </tr>
                   ))}

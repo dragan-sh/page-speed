@@ -3,11 +3,12 @@
 import { ChevronDown, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { formatMetric, rate, THRESHOLDS, type Rating } from "@/lib/metrics";
 import type { Comparison, PageComparison, Snapshot } from "@/lib/releases";
 import { Frame } from "./filmstrip";
 import { Button, buttonClass, Card, Chip, cx, RatingChip } from "./ui";
+import { CountUp } from "./count-up";
 
 type Row = {
   label: string;
@@ -159,11 +160,11 @@ function BigChange({ page, release, lcpRating }: { page: PageComparison; release
     : `Main content now appears after ${a.toFixed(1)} s instead of ${b.toFixed(1)} s. Google rates this as ${ratingText}.`;
   const fmt = (v: number) => (cls ? v.toFixed(2) : `${v.toFixed(1)} s`);
   return (
-    <section className="blue-card on-blue flex flex-col overflow-hidden rounded-3xl px-6 pt-6">
+    <section className="motion-card blue-card on-blue flex flex-col overflow-hidden rounded-3xl px-6 pt-6">
       <h2 className="text-[17px] font-semibold lg:text-base">
         {page.name} {verdict}
       </h2>
-      <p className="mt-3 text-[56px] leading-none font-bold tracking-[-0.03em]">{big}</p>
+      <p className="mt-3 text-[56px] leading-none font-bold tracking-[-0.03em]"><CountUp value={big} /></p>
       <p className="mt-4 text-[15px] text-white/85 lg:text-sm">{sentence}</p>
       <div aria-hidden className="relative mt-6 h-40 lg:mt-auto lg:h-[180px]">
         <div className="absolute inset-x-0 border-t border-dashed border-white/60" style={{ bottom: h(good) }}>
@@ -172,11 +173,11 @@ function BigChange({ page, release, lcpRating }: { page: PageComparison; release
           </span>
         </div>
         <div className="absolute inset-y-0 right-[12%] flex w-[66%] items-end justify-end gap-4 lg:right-[6%] lg:w-[56%]">
-          <div className="flex-1 rounded-t-2xl bg-white/20 px-3.5 py-3 ring-1 ring-white/30" style={{ height: h(b) }}>
+          <div className="motion-grow-h flex-1 overflow-hidden rounded-t-2xl bg-white/20 px-3.5 py-3 ring-1 ring-white/30" style={{ height: h(b) }}>
             <p className="text-[12px] text-white/80">Before</p>
             <p className="text-[20px] font-bold">{fmt(b)}</p>
           </div>
-          <div className="flex-1 rounded-t-2xl bg-white px-3.5 py-3 text-ink" style={{ height: h(a) }}>
+          <div className="motion-grow-h flex-1 overflow-hidden rounded-t-2xl bg-white px-3.5 py-3 text-ink" style={{ height: h(a), "--i": 1 } as CSSProperties}>
             <p className="text-[12px] font-medium text-blue">After {release}</p>
             <p className="text-[20px] font-bold">{fmt(a)}</p>
           </div>
@@ -375,9 +376,9 @@ export function ReleaseCompare({
   return (
     <>
       <PagePicker pages={pages} current={page.slug} onPick={pick} />
-      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_512px]">
-        <BeforeAfterTable page={page} lcpRating={lcpRating} />
-        <BigChange page={page} release={comparison.release.name} lcpRating={lcpRating} />
+      <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_512px]">
+        <BeforeAfterTable key={`t-${page.slug}`} page={page} lcpRating={lcpRating} />
+        <BigChange key={`b-${page.slug}`} page={page} release={comparison.release.name} lcpRating={lcpRating} />
       </div>
       <div className="mt-5 flex flex-col gap-5">
         <SideBySide key={page.slug} before={page.before} after={page.after} />

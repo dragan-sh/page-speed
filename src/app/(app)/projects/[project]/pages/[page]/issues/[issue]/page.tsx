@@ -63,7 +63,7 @@ export default async function IssuePage({ params }: Props) {
       </ul>
       <h1 className="mt-3 text-[32px] leading-[1.1] font-bold tracking-[-0.03em] sm:text-[40px] lg:mt-4">{issue.title}</h1>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_512px]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_512px]">
         <IssueBody issue={issue} projectSlug={project.slug} />
         <div className="flex flex-col gap-5">
           <HandOffCard issue={issue} pageName={page.name} />

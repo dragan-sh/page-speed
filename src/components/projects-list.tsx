@@ -9,6 +9,7 @@ import { formatMetric } from "@/lib/metrics";
 import { RunCheckButton } from "./actions";
 import { Sparkline } from "./sparkline";
 import { buttonClass, Card, cx, StatusChip } from "./ui";
+import { CountUp } from "./count-up";
 
 type Filter = "all" | PageStatus;
 type Sort = "urgent" | "name" | "score";
@@ -167,7 +168,7 @@ function ProjectCard({ project: p }: { project: Project }) {
     { label: "Stability", value: formatMetric("cls", p.metrics.cls.value) },
   ];
   return (
-    <Card className="flex h-full flex-col">
+    <Card className="motion-lift flex h-full flex-col">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">
           <Link href={`/projects/${p.slug}/`} className="hover:underline">
@@ -177,7 +178,7 @@ function ProjectCard({ project: p }: { project: Project }) {
         <StatusChip status={p.status} />
       </div>
       <p className="mt-3 flex items-baseline gap-3">
-        <span className="text-[40px] leading-none font-bold tracking-[-0.03em]">{p.metrics.score.value}</span>
+        <span className="text-[40px] leading-none font-bold tracking-[-0.03em]"><CountUp value={p.metrics.score.value} /></span>
         <span className="text-[15px] text-muted-2">speed score, {p.metrics.score.change}</span>
       </p>
       <dl className="mt-4 grid grid-cols-3 gap-2">

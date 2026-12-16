@@ -107,7 +107,7 @@ export function HandOffCard({ issue, pageName }: { issue: IssueDetail; pageName:
     },
   ];
   return (
-    <section className="blue-card on-blue rounded-3xl p-6">
+    <section className="motion-card blue-card on-blue rounded-3xl p-6">
       <h2 className="text-[20px] font-semibold lg:text-[17px]">Hand this to your developer</h2>
       <p className="mt-1 text-[15px] text-white/80 lg:text-sm">{issue.effort}</p>
       <div className="mt-5 flex flex-col gap-2.5 lg:mt-4">

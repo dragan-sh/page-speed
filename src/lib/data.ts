@@ -1,4 +1,5 @@
 import type { PageStatus, Rating } from "./metrics";
+import type { Trend } from "./series";
 
 /*
  * Sample data for the showcase. Everything the screens show comes from here,
@@ -73,7 +74,15 @@ export type Project = {
   scans: Scan[];
   releases: Release[];
   /** The release the trend chart compares against. */
-  focusRelease: string;
+  focusRelease?: string;
+  /** Shape of the daily loading-time line for the page the chart follows. */
+  trend: Trend;
+  /** Slug of the page the loading-time chart follows. */
+  trendPage: string;
+  /** Change in speed score since the previous check. */
+  scoreDelta: number;
+  lastRelease: string;
+  openAlerts: number;
   pages: Page[];
 };
 
@@ -271,6 +280,72 @@ const categoryPage: Page = {
   },
 };
 
+/** A lighter page for the sites that are not the showcase's main example. */
+export function simplePage(
+  slug: string,
+  name: string,
+  path: string,
+  status: PageStatus,
+  lcp: number,
+  inp: number,
+  cls: number,
+  performance: number,
+  fixFirst: string,
+  checkedAt = "checked today at 06:00 on mobile, 4G, from Frankfurt",
+): Page {
+  const fcp = Math.round(lcp * 0.45 * 10) / 10;
+  const issue: Issue =
+    fixFirst === "Nothing urgent"
+      ? {
+          title: "Images could use a modern format",
+          detail: "Serving WebP or AVIF instead of JPEG would trim the download.",
+          gain: "~0.1 s faster",
+          tags: ["Loading", "Developer", "About 1 hour"],
+        }
+      : {
+          title: fixFirst,
+          detail:
+            cls > 0.1
+              ? "The banner appears after the content and pushes it down."
+              : "This is the biggest single delay on the page.",
+          gain: cls > 0.1 ? `Stability ${cls.toFixed(2)} to 0.03` : "~0.3 s faster",
+          tags: [cls > 0.1 ? "Stability" : "Loading", "Developer", "Under 1 hour"],
+        };
+  return {
+    slug,
+    name,
+    path,
+    status,
+    lcp,
+    inp,
+    cls,
+    fixFirst,
+    result: {
+      checkedAt,
+      summary:
+        status === "passing"
+          ? `the page loads in ${lcp.toFixed(1)} s and stays steady, inside all of Google's goals. Nothing needs fixing right now.`
+          : `the main content takes ${lcp.toFixed(1)} s to appear. The fix below is the quickest way back inside Google's goals.`,
+      scores: { performance, accessibility: 92, bestPractices: 96, seo: 100 },
+      issues: [issue],
+      alsoWorthDoing: "nothing else stands out.",
+      files: [
+        { name: `${slug}.html`, start: 0, end: 0.3 },
+        { name: "app.css", start: 0.28, end: 0.75 },
+        { name: "app.js", start: 0.3, end: 1.1 },
+        { name: "hero.webp", start: 0.75, end: lcp * 0.7, blocking: status !== "passing" },
+      ],
+      frames: [
+        { time: 0.5, drawn: 0 },
+        { time: fcp, drawn: 2, label: "first content" },
+        { time: Math.round((fcp + lcp) * 5) / 10, drawn: 3 },
+        { time: lcp, drawn: 5, label: "main content" },
+        { time: Math.round((lcp + 0.6) * 10) / 10, drawn: 6 },
+      ],
+    },
+  };
+}
+
 export const projects: Project[] = [
   {
     slug: "acme-shop",
@@ -301,13 +376,90 @@ export const projects: Project[] = [
       { name: "v2.14", date: "2026-12-04" },
     ],
     focusRelease: "v2.14",
+    trend: { base: 1.62, jump: { date: "2026-12-04", value: 3.1 }, drift: -0.003, competitor: 2.36, seed: 0 },
+    trendPage: "checkout",
+    scoreDelta: -8,
+    lastRelease: "v2.14, Tue",
+    openAlerts: 1,
     pages: [checkout, productPage, homepage, categoryPage],
+  },
+  {
+    slug: "acme-blog",
+    name: "acme-blog.com",
+    status: "passing",
+    summary: "All 3 pages pass on mobile. Loading got a little faster after release v1.3.",
+    metrics: {
+      lcp: { value: 1.9, previous: 2.0, change: "0.1 s faster" },
+      inp: { value: 120, previous: 130, change: "improved" },
+      cls: { value: 0.02, previous: 0.02, change: "no change" },
+      score: { value: 91, previous: 88, change: "3 higher" },
+    },
+    schedule: "every Monday at 06:00",
+    totalChecks: 64,
+    nextCheck: "Next check in 5 days",
+    queue: 0,
+    scans: [
+      { title: "Today, 06:00", detail: "Mobile, after v1.3", score: 91, status: "passing" },
+      { title: "Mon 1 Dec", detail: "Mobile", score: 88, status: "passing" },
+      { title: "Mon 24 Nov", detail: "Mobile", score: 88, status: "passing" },
+      { title: "Mon 17 Nov", detail: "Mobile", score: 87, status: "needs-work" },
+    ],
+    releases: [
+      { name: "v1.2", date: "2026-11-06" },
+      { name: "v1.3", date: "2026-12-02" },
+    ],
+    focusRelease: "v1.3",
+    trend: { base: 2.05, jump: { date: "2026-12-02", value: 1.9 }, drift: -0.002, competitor: 2.2, seed: 3 },
+    trendPage: "article",
+    scoreDelta: 3,
+    lastRelease: "v1.3, 2 Dec",
+    openAlerts: 0,
+    pages: [
+      simplePage("home", "Homepage", "/", "passing", 1.7, 110, 0.01, 94, "Nothing urgent"),
+      simplePage("article", "Article", "/posts/faster-checkouts", "passing", 1.9, 120, 0.02, 91, "Nothing urgent"),
+      simplePage("tag-page", "Tag page", "/tags/performance", "passing", 2.0, 130, 0.03, 89, "Lazy-load the post thumbnails"),
+    ],
+  },
+  {
+    slug: "acme-de",
+    name: "acme.de",
+    status: "needs-work",
+    summary: "1 of 3 pages fails on mobile. The cookie banner moves the layout on the product list.",
+    metrics: {
+      lcp: { value: 2.7, previous: 2.7, change: "no change" },
+      inp: { value: 210, previous: 205, change: "slightly worse" },
+      cls: { value: 0.11, previous: 0.11, change: "no change" },
+      score: { value: 74, previous: 74, change: "steady" },
+    },
+    schedule: "every Monday at 07:00",
+    totalChecks: 38,
+    nextCheck: "Next check in 5 days",
+    queue: 0,
+    scans: [
+      { title: "Today, 07:00", detail: "Mobile", score: 74, status: "needs-work" },
+      { title: "Mon 1 Dec", detail: "Mobile", score: 74, status: "needs-work" },
+      { title: "Mon 24 Nov", detail: "Mobile", score: 75, status: "needs-work" },
+      { title: "Mon 17 Nov", detail: "Mobile", score: 73, status: "needs-work" },
+    ],
+    releases: [],
+    trend: { base: 2.7, competitor: 2.5, seed: 5 },
+    trendPage: "produkte",
+    scoreDelta: 0,
+    lastRelease: "None tracked",
+    openAlerts: 1,
+    pages: [
+      simplePage("startseite", "Startseite", "/", "passing", 2.3, 180, 0.05, 81, "Nothing urgent"),
+      simplePage("produkte", "Produkte", "/produkte", "failing", 2.9, 230, 0.19, 68, "Cookie banner moves the layout"),
+      simplePage("kontakt", "Kontakt", "/kontakt", "passing", 2.1, 150, 0.04, 85, "Nothing urgent"),
+    ],
   },
 ];
 
 export const account = {
   initials: "JD",
-  name: "Jamie Doe",
+  firstName: "Jane",
+  name: "Jane Doe",
+  email: "jane@acme-shop.com",
   unreadNotifications: 3,
   openAlerts: 2,
   plan: { used: 312, limit: 500, nextScan: "Next scan in 2 hours" },
@@ -322,3 +474,57 @@ export function getProject(slug: string): Project | undefined {
 export function getPage(project: Project, slug: string): Page | undefined {
   return project.pages.find((p) => p.slug === slug);
 }
+
+/** Figures for the overview screen (N0), across every site. */
+export const overview = {
+  sitesPassing: 2,
+  pagesChecked: 10,
+  lastChecked: "today at 09:12",
+  byStatus: { good: 7, needsWork: 2, poor: 1 },
+  attention: [
+    { url: "acme-shop.com/checkout", href: "/projects/acme-shop/pages/checkout/", note: "Main content loads in 3.1 s", score: 58, status: "failing" as PageStatus, label: "Poor" },
+    { url: "acme-shop.com/products", href: "/projects/acme-shop/pages/product-page/", note: "Product photos are too large", score: 71, status: "needs-work" as PageStatus, label: "Needs work" },
+    { url: "acme.de/produkte", href: "/projects/acme-de/pages/produkte/", note: "Cookie banner moves the layout", score: 76, status: "needs-work" as PageStatus, label: "Needs work" },
+  ],
+};
+
+export type OneOffTest = {
+  id: string;
+  url: string;
+  device: "Mobile" | "Desktop";
+  status: PageStatus;
+  lcp: number;
+  tested: string;
+  page: Page;
+};
+
+/** Recent one-off tests on the Test a URL screen (N8). */
+export const recentTests: OneOffTest[] = [
+  {
+    id: "competitor-checkout",
+    url: "competitor-shop.com/checkout",
+    device: "Mobile",
+    status: "passing",
+    lcp: 2.0,
+    tested: "Yesterday",
+    page: simplePage("checkout", "competitor-shop.com/checkout", "/checkout", "passing", 2.0, 140, 0.03, 88, "Nothing urgent", "tested yesterday on mobile, 4G, from Frankfurt"),
+  },
+  {
+    id: "winter-sale",
+    url: "acme-shop.com/landing/winter-sale",
+    device: "Mobile",
+    status: "failing",
+    lcp: 4.1,
+    tested: "Fri 5 Dec",
+    page: simplePage("winter-sale", "acme-shop.com/landing/winter-sale", "/landing/winter-sale", "failing", 4.1, 260, 0.06, 47, "Hero video blocks loading", "tested Fri 5 Dec on mobile, 4G, from Frankfurt"),
+  },
+  {
+    id: "checkout-desktop",
+    url: "acme-shop.com/checkout",
+    device: "Desktop",
+    status: "passing",
+    lcp: 1.4,
+    tested: "Tue 2 Dec",
+    page: simplePage("checkout", "acme-shop.com/checkout", "/checkout", "passing", 1.4, 80, 0.02, 93, "Nothing urgent", "tested Tue 2 Dec on desktop, broadband, from Frankfurt"),
+  },
+];

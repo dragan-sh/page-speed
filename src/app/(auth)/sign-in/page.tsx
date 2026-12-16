@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { AuthFrame } from "@/components/auth";
+import { SignInForm } from "@/components/auth-forms";
+
+export const metadata: Metadata = { title: "Sign in" };
+
+export default function SignInPage() {
+  return (
+    <AuthFrame>
+      <SignInForm />
+    </AuthFrame>
+  );
+}

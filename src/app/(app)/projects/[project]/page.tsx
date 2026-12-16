@@ -22,7 +22,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[proj
   const project = getProject((await params).project);
   if (!project) notFound();
   const { metrics } = project;
-  const focusPage = project.pages[0];
+  const focusPage = project.pages.find((p) => p.slug === project.trendPage) ?? project.pages[0];
 
   const addRelease = (cls: string) => (
     <ButtonLink href={`/projects/${project.slug}/releases/`} variant="white" className={cls}>
@@ -57,6 +57,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[proj
           siteName={project.name}
           releases={project.releases}
           focusRelease={project.focusRelease}
+          trend={project.trend}
           todayRating={metrics.lcp.rating}
         />
         <ScanHistory project={project} />

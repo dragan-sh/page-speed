@@ -133,7 +133,9 @@ export function WhatLoadsFirst({ files }: { files: CheckResult["files"] }) {
   return (
     <Card className="flex h-full flex-col">
       <h2 className="text-[17px] font-semibold lg:text-base">What loads first</h2>
-      <p className="mt-4 text-sm text-muted-2">The slowest files on this page. The dark one blocks loading.</p>
+      <p className="mt-4 text-sm text-muted-2">
+        The slowest files on this page.{files.some((f) => f.blocking) ? " The dark one blocks loading." : ""}
+      </p>
       <ul className="mt-2 flex flex-col">
         {files.map((f) => (
           <li key={f.name} className="grid grid-cols-[150px_1fr] items-center gap-3 py-1.5 sm:grid-cols-[180px_1fr]">

@@ -1,12 +1,10 @@
 "use client";
 
 import {
-  Bell,
   CircleHelp,
   ClipboardList,
   Folder,
   LayoutGrid,
-  Mail,
   Menu,
   Plus,
   ScanLine,
@@ -18,9 +16,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, ViewTransition, type ReactNode } from "react";
 import { account } from "@/lib/data";
+import { NotificationsMenu } from "./notifications-menu";
 import { ToastProvider } from "./toast";
 import { buttonClass, cx } from "./ui";
 
@@ -41,7 +40,7 @@ const FOOT_NAV: NavItem[] = [
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/add-site");
+  if (href === "/") return pathname === "/" || pathname.startsWith("/add-site") || pathname.startsWith("/welcome");
   return pathname.startsWith(href) || `${pathname}/`.startsWith(href);
 }
 
@@ -105,7 +104,7 @@ function Sidebar({ pathname }: { pathname: string }) {
             <div className="h-full rounded-full bg-blue" style={{ width: `${(used / limit) * 100}%` }} />
           </div>
           <p className="text-muted-2">{nextScan}</p>
-          <Link href="/billing/" className={buttonClass("dark", "sm", "mt-1 w-full")}>
+          <Link href="/settings/billing/" className={buttonClass("dark", "sm", "mt-1 w-full")}>
             Manage plan
           </Link>
         </div>
@@ -181,6 +180,7 @@ function RoundButton({
 }
 
 function TopBar() {
+  const router = useRouter();
   return (
     <header className="flex items-center gap-3 lg:gap-4">
       <Link href="/" aria-label="PageSpeed Pilot home" className="lg:hidden">
@@ -190,6 +190,11 @@ function TopBar() {
       <form
         role="search"
         action="/search/"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+          router.push(`/search/?q=${encodeURIComponent(q)}`);
+        }}
         className="hidden h-12 max-w-[440px] flex-1 items-center gap-2.5 rounded-full bg-white px-5 text-muted focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-blue lg:flex"
       >
         <Search aria-hidden className="size-[18px]" strokeWidth={1.75} />
@@ -209,16 +214,10 @@ function TopBar() {
           Add site
         </Link>
         <RoundButton label="Search" href="/search/" icon={Search} className="lg:hidden" />
-        <RoundButton label="Messages" href="/notifications/" icon={Mail} className="max-lg:hidden" />
-        <RoundButton
-          label="Notifications"
-          href="/notifications/"
-          icon={Bell}
-          badge={account.unreadNotifications}
-        />
-        <RoundButton label="Team" href="/team/" icon={Users} className="max-lg:hidden" />
+        <NotificationsMenu />
+        <RoundButton label="Team" href="/settings/team/" icon={Users} className="max-lg:hidden" />
         <Link
-          href="/profile/"
+          href="/settings/"
           aria-label={`Your profile, ${account.name}`}
           className="grid size-10 place-items-center rounded-full bg-ink text-sm font-bold text-white lg:size-12"
         >
@@ -232,8 +231,8 @@ function TopBar() {
 const MORE_NAV: NavItem[] = [
   { label: "Reports", href: "/reports/", icon: ClipboardList },
   { label: "Integrations", href: "/integrations/", icon: Settings },
-  { label: "Team", href: "/team/", icon: Users },
-  { label: "Billing", href: "/billing/", icon: LayoutGrid },
+  { label: "Team", href: "/settings/team/", icon: Users },
+  { label: "Billing", href: "/settings/billing/", icon: LayoutGrid },
   { label: "Help", href: "/help/", icon: CircleHelp },
   { label: "Settings", href: "/settings/", icon: Settings },
 ];

@@ -34,14 +34,14 @@ function ShowcaseNote() {
   return <p className="mt-3 text-center text-[13px] text-muted-2">This is a showcase, so any details sign you in.</p>;
 }
 
-function useEnter() {
+function useEnter(to = "/") {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return {
     busy,
     go: () => {
       setBusy(true);
-      setTimeout(() => router.push("/"), 450);
+      setTimeout(() => router.push(to), 450);
     },
   };
 }
@@ -107,7 +107,7 @@ export function SignInForm() {
 }
 
 export function SignUpForm() {
-  const { busy, go } = useEnter();
+  const { busy, go } = useEnter("/welcome/");
   const [agreed, setAgreed] = useState(true);
   return (
     <>

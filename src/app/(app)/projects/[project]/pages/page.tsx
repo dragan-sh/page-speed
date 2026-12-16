@@ -1,7 +1,9 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoon } from "@/components/coming-soon";
-import { PagesCard, ProjectHeader } from "@/components/project";
+import { PagesScreen } from "@/components/pages-screen";
+import { ProjectHeader } from "@/components/project";
+import { buttonClass } from "@/components/ui";
 import { getProject, projects } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -20,15 +22,17 @@ export default async function ProjectPagesPage({ params }: PageProps<"/projects/
   if (!project) notFound();
   return (
     <>
-      <ProjectHeader project={project} />
-      <div className="mt-6">
-        <PagesCard project={project} />
-      </div>
-      <ComingSoon
-        title="The full pages screen"
-        screen="N15"
-        about="Filters, page groups and bulk actions for every page this project checks."
+      <ProjectHeader
+        project={project}
+        section="Pages"
+        actions={
+          <a href="#add-page" className={buttonClass("white")}>
+            <Plus aria-hidden className="size-[18px]" strokeWidth={1.75} />
+            Add page
+          </a>
+        }
       />
+      <PagesScreen project={project} />
     </>
   );
 }

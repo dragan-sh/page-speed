@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, ChevronDown, Download, Plus, TriangleAlert, X } from "lucide-react";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, Download, Plus, TriangleAlert, X } from "lucide-react";
+import { useState, type FormEvent } from "react";
 import { projects } from "@/lib/data";
 import { buildReport, earlierReports, type Period, type Report, type Visitors } from "@/lib/reports";
+import { Select, Toggle } from "./controls";
 import { Button, Card, CardTitle, cx, StatusChip } from "./ui";
 import { useToast } from "./toast";
 import { CountUp } from "./count-up";
@@ -89,52 +90,6 @@ function EarlierReports({ onOpen, current }: { onOpen: (i: number) => void; curr
         ))}
       </ul>
     </Card>
-  );
-}
-
-function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
-  const id = useId();
-  return (
-    <div className="mt-4 first:mt-0">
-      <label htmlFor={id} className="text-[15px] font-medium lg:text-sm">
-        {label}
-      </label>
-      <div className="relative mt-2">
-        <select
-          id={id}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="min-h-12 w-full cursor-pointer appearance-none rounded-2xl bg-white pr-10 pl-4 text-[16px] ring-1 ring-line ring-inset outline-none focus:ring-2 focus:ring-blue lg:text-[15px]"
-        >
-          {children}
-        </select>
-        <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" />
-      </div>
-    </div>
-  );
-}
-
-function Toggle({ checked, onChange, label, sub }: { checked: boolean; onChange: (v: boolean) => void; label: string; sub: string }) {
-  const id = useId();
-  return (
-    <div className="flex items-center gap-4">
-      <div className="flex-1">
-        <p id={id} className="font-semibold">
-          {label}
-        </p>
-        <p className="text-[13px] text-muted">{sub}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-labelledby={id}
-        onClick={() => onChange(!checked)}
-        className={cx("relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors", checked ? "bg-blue" : "bg-track")}
-      >
-        <span className={cx("absolute top-1 size-5 rounded-full bg-white shadow transition-[left]", checked ? "left-6" : "left-1")} />
-      </button>
-    </div>
   );
 }
 

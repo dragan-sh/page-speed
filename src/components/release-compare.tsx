@@ -1,13 +1,13 @@
 "use client";
 
-import { ChevronDown, Pause, Play } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { formatMetric, rate, THRESHOLDS, type Rating } from "@/lib/metrics";
 import type { Comparison, PageComparison, Snapshot } from "@/lib/releases";
-import { Frame } from "./filmstrip";
-import { Button, buttonClass, Card, Chip, cx, RatingChip } from "./ui";
+import { LoadingRace } from "./filmstrip";
+import { buttonClass, Card, Chip, cx, RatingChip } from "./ui";
 import { CountUp } from "./count-up";
 
 type Row = {
@@ -192,76 +192,19 @@ function BigChange({ page, release, lcpRating }: { page: PageComparison; release
 
 const TIMES = [0.5, 1.0, 2.1, 2.8, 3.4];
 
-/** How much of the page has drawn at time t, for a page whose main content shows at lcp. */
-function drawnAt(t: number, lcp: number) {
-  if (t >= lcp) return 5;
-  const share = t / lcp;
-  return share < 0.3 ? 1 : share < 0.5 ? 2 : 3;
-}
-
 function SideBySide({ before, after }: { before: Snapshot; after: Snapshot }) {
-  const [step, setStep] = useState(-1);
-  const playing = step >= 0;
   const times = TIMES.map((t) => (t === 2.1 ? Math.min(before.lcp, after.lcp, 2.1) : t === 3.4 ? Math.max(3.4, before.lcp, after.lcp) : t));
-
-  useEffect(() => {
-    if (step < 0) return;
-    const timer = setTimeout(() => setStep(step >= times.length - 1 ? -1 : step + 1), step >= times.length - 1 ? 1400 : 700);
-    return () => clearTimeout(timer);
-  }, [step, times.length]);
-
-  const button = (cls: string) => (
-    <Button variant="dark" size="sm" className={cls} aria-pressed={playing} onClick={() => setStep(playing ? -1 : 0)}>
-      {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
-      {playing ? "Stop" : "Play both together"}
-    </Button>
-  );
-
-  const strip = (label: string, lcp: number) => (
-    <div className="contents">
-      <p className="self-center text-[15px] font-semibold lg:text-base">{label}</p>
-      {times.map((t, i) => {
-        const drawn = drawnAt(t, lcp);
-        return (
-          <div
-            key={t}
-            className={cx(
-              "aspect-square rounded-xl bg-[#F6F7FA] transition-opacity duration-300 lg:aspect-[16/9] lg:rounded-2xl",
-              drawn >= 5 ? "ring-[3px] ring-blue ring-inset" : "ring-1 ring-line ring-inset",
-              playing && i > step && "opacity-35",
-            )}
-          >
-            <Frame drawn={drawn} compact />
-          </div>
-        );
-      })}
-    </div>
-  );
-
   return (
-    <Card className="lg:px-6">
-      <div className="flex items-start gap-4">
-        <div className="flex-1">
-          <h2 className="text-[17px] font-semibold lg:text-base">Side by side</h2>
-          <p className="mt-1 text-sm text-muted-2">The highlighted frame is when the main content appears.</p>
-        </div>
-        {button("max-lg:hidden")}
-      </div>
-      <p aria-live="polite" className="sr-only">
-        {playing ? `${times[step].toFixed(1)} seconds` : ""}
-      </p>
-      <div className="mt-5 grid grid-cols-[auto_repeat(5,minmax(0,1fr))] gap-x-2 gap-y-4 lg:mt-3 lg:grid-cols-[70px_repeat(5,minmax(0,1fr))] lg:gap-x-3 lg:gap-y-3">
-        {strip("Before", before.lcp)}
-        {strip("After", after.lcp)}
-        <span />
-        {times.map((t) => (
-          <p key={t} className="text-center text-[13px] text-muted lg:text-left">
-            {t.toFixed(1)} s
-          </p>
-        ))}
-      </div>
-      {button("mt-6 min-h-12 w-full text-[15px] lg:hidden")}
-    </Card>
+    <LoadingRace
+      title="Side by side"
+      sub="The highlighted frame is when the main content appears."
+      playLabel="Play both together"
+      times={times}
+      rows={[
+        { label: "Before", lcp: before.lcp },
+        { label: "After", lcp: after.lcp },
+      ]}
+    />
   );
 }
 

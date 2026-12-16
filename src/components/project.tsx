@@ -88,7 +88,7 @@ export type BarSegment = { pct: number; color: string };
 export function SegmentBar({ segments }: { segments: BarSegment[] }) {
   const rest = Math.max(0, 100 - segments.reduce((a, s) => a + s.pct, 0));
   return (
-    <div aria-hidden className="mt-auto flex h-3 gap-1">
+    <div aria-hidden className="segment-bar mt-auto flex h-3 gap-1">
       {segments.map((seg, i) => (
         <span
           key={i}
@@ -122,7 +122,7 @@ export function StatCard({
         <h2 className="text-base font-semibold">{title}</h2>
         <span className="text-sm text-muted">{tag}</span>
       </div>
-      <p className="mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]"><CountUp value={value} /></p>
+      <p className="stat-value mt-4 text-[36px] leading-none font-bold tracking-[-0.03em] lg:mt-3 lg:text-[38px]"><CountUp value={value} /></p>
       <p className="mt-5 mb-6 flex flex-wrap items-center gap-2 text-[15px] text-muted lg:mt-3 lg:mb-6 lg:text-sm">
         <Chip tone={chip.tone}>{chip.label}</Chip>
         {note}
@@ -238,7 +238,7 @@ export function PagesCard({ project }: { project: Project }) {
           <h2 className="text-base font-semibold">Pages</h2>
           <p className="mt-1 text-sm text-muted-2">{project.pages.length} key pages, mobile</p>
         </div>
-        <Link href={`${base}/`} className={buttonClass("soft", "sm", "max-lg:hidden")}>
+        <Link href={`${base}/#add-page`} className={buttonClass("soft", "sm", "max-lg:hidden")}>
           Add page
         </Link>
       </div>
@@ -298,7 +298,7 @@ export function PagesCard({ project }: { project: Project }) {
           </li>
         ))}
       </ul>
-      <Link href={`${base}/`} className={buttonClass("soft", "md", "mt-3 w-full lg:hidden")}>
+      <Link href={`${base}/#add-page`} className={buttonClass("soft", "md", "mt-3 w-full lg:hidden")}>
         Add page
       </Link>
     </Card>

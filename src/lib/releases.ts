@@ -78,7 +78,7 @@ const ADDED: Record<string, AddedItem[]> = {
 type Change = { metric: "lcp" | "cls"; delta: number; from?: number; to?: number };
 
 /** Reads changes such as "Checkout +1.3 s" or "Homepage stability fixed (CLS 0.21 to 0.12)". */
-function parseChanges(project: Project, text = ""): Map<string, Change> {
+export function parseChanges(project: Project, text = ""): Map<string, Change> {
   const out = new Map<string, Change>();
   for (const part of text.split(",")) {
     const page = project.pages.find((p) => part.trim().toLowerCase().startsWith(p.name.toLowerCase()));
@@ -177,4 +177,16 @@ export function compareRelease(project: Project, release: Release): Comparison {
   const added = ADDED[key] ?? [{ name: release.title ?? release.name, note: "No new files that affect speed", effect: "Small effect" }];
   const fix = added.find((a) => a.issue)?.issue;
   return { release, headline, subtitle, pages, added, fix };
+}
+
+/** What the most recent release that touched a page did to it, for the pages table. */
+export function sinceLastRelease(project: Project, page: Page): { text: string; tone: "worse" | "better" | "steady" } {
+  for (const r of [...project.releases].reverse()) {
+    const c = parseChanges(project, r.biggestChange).get(page.slug);
+    if (!c) continue;
+    if (c.metric === "cls") return { text: `Stability fixed in ${r.name}`, tone: "better" };
+    if (c.delta > 0) return { text: `+${c.delta.toFixed(1)} s after ${r.name}`, tone: "worse" };
+    return { text: `${Math.abs(c.delta).toFixed(1)} s faster since ${r.name}`, tone: "better" };
+  }
+  return { text: "Steady", tone: "steady" };
 }
